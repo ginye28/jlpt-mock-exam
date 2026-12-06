@@ -1,0 +1,1931 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JLPT 実戦模擬試験 N3・N2・N1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+JP:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* 設計: 試験用紙の白い紙面 + 紺の試験官ヘッダー。左に問題用紙、右に解答用紙（マークシート）。 */
+:root{
+  --bg:#e5e9f0; --paper:#ffffff; --ink:#1a1d26; --muted:#596074; --line:#c9d0dd; --soft:#f0f3f8;
+  --head:#1b2f5e; --head-ink:#ffffff; --acc:#1b2f5e; --acc-ink:#ffffff; --mark:#c8372d;
+  --ok:#1c7d4a; --ok-bg:#e6f5ec; --bad:#c0392b; --bad-bg:#fbeceb; --hl:#fff3d1;
+  --serif:'Noto Serif JP','Hiragino Mincho ProN','Yu Mincho','Noto Serif CJK JP',serif;
+  --sans:'Noto Sans KR','Noto Sans JP','Apple SD Gothic Neo','Malgun Gothic','Noto Sans CJK KR',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1118; --paper:#171b26; --ink:#e8ebf3; --muted:#9aa3b9; --line:#2d3446; --soft:#1f2433;
+    --head:#18213b; --head-ink:#f2f4fa; --acc:#86a4ff; --acc-ink:#0e1118; --mark:#ff7a6e;
+    --ok:#53c585; --ok-bg:#142b20; --bad:#ff7b6f; --bad-bg:#32191a; --hl:#3a3216; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1118; --paper:#171b26; --ink:#e8ebf3; --muted:#9aa3b9; --line:#2d3446; --soft:#1f2433;
+  --head:#18213b; --head-ink:#f2f4fa; --acc:#86a4ff; --acc-ink:#0e1118; --mark:#ff7a6e;
+  --ok:#53c585; --ok-bg:#142b20; --bad:#ff7b6f; --bad-bg:#32191a; --hl:#3a3216; color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.screen{display:none}
+.screen.on{display:block}
+.jp{font-family:var(--serif)}
+u{text-underline-offset:4px;text-decoration-thickness:1.5px}
+
+/* ---------- 開始画面 ---------- */
+.start{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+.cover{background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cover-top{background:var(--head);color:var(--head-ink);padding:28px 32px}
+.cover-top .lv{display:inline-block;border:2px solid var(--head-ink);padding:0 12px;font-family:var(--serif);font-weight:700;font-size:28px;letter-spacing:.04em}
+.cover-top h1{margin:12px 0 2px;font-family:var(--serif);font-size:28px;font-weight:700;letter-spacing:.04em}
+.cover-top p{margin:0;opacity:.85}
+.cover-body{padding:24px 32px 32px;display:grid;gap:22px}
+table.plan{width:100%;border-collapse:collapse;font-size:14px}
+table.plan th,table.plan td{border:1px solid var(--line);padding:9px 12px;text-align:left}
+table.plan th{background:var(--soft);font-weight:500;color:var(--muted)}
+table.plan td.jp{font-weight:600}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mode{border:1.5px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;cursor:pointer;background:var(--paper)}
+.mode input{margin-top:4px;accent-color:var(--acc)}
+.mode b{display:block}
+.mode small{color:var(--muted)}
+.mode:has(input:checked){border-color:var(--acc);background:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:1.5px solid var(--line);background:var(--paper);border-radius:8px;padding:9px 16px;font-weight:500}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:700}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.big{padding:13px 28px;font-size:17px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.note{font-size:13px;color:var(--muted);margin:0}
+.lvtabs{display:flex;gap:8px}
+.lvtab{flex:1;border:1.5px solid var(--line);background:var(--paper);border-radius:8px;padding:10px 0;font-family:var(--serif);font-weight:700;font-size:22px;letter-spacing:.06em}
+.lvtab:hover{background:var(--soft)}
+.lvtab.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.hist{font-size:13px;color:var(--muted)}
+.hist li{margin:2px 0}
+.warn-box{background:var(--hl);border-radius:8px;padding:10px 14px;font-size:13px}
+
+/* ---------- 注意事項 ---------- */
+.intro{max-width:700px;margin:40px auto;padding:0 16px}
+.intro-card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:32px;display:grid;gap:16px}
+.intro-card h2{margin:0;font-family:var(--serif);font-size:24px}
+.intro-card .jp p{margin:4px 0;font-size:17px}
+.intro-card ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:1px 10px;font-size:12px;color:var(--muted)}
+
+/* ---------- 試験画面 ---------- */
+.bar{position:sticky;top:0;z-index:20;background:var(--head);color:var(--head-ink);display:flex;align-items:center;gap:16px;padding:10px 16px;flex-wrap:wrap}
+.bar .lv{border:2px solid var(--head-ink);padding:0 9px;font-family:var(--serif);font-weight:700;font-size:18px}
+.bar .sname{font-family:var(--serif);font-weight:600;font-size:16px}
+.bar .sko{font-size:12px;opacity:.75}
+.bar .mid{margin:0 auto;text-align:center;line-height:1.2}
+.bar .mid small{display:block;font-size:11px;opacity:.75}
+.bar .mid b{font-size:26px;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.bar .mid b.warn{color:#ff9b8f}
+.bar .btn{background:transparent;border-color:rgba(255,255,255,.55);color:var(--head-ink);padding:6px 12px}
+.bar .btn.primary{background:#fff;color:var(--head);border-color:#fff}
+.layout{max-width:1200px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 262px;gap:16px;align-items:start}
+.paper{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:28px 40px 40px;font-family:var(--serif);font-size:17px;line-height:2;min-width:0}
+.part{margin:8px 0 0;padding:6px 14px;background:var(--head);color:var(--head-ink);font-weight:700;letter-spacing:.2em}
+.mon{display:inline-block;border:1.5px solid var(--ink);padding:0 16px;font-weight:700;margin:26px 0 6px}
+.inst{margin:0 0 10px;font-weight:600}
+.inst small{display:block;font-family:var(--sans);font-weight:400;font-size:12.5px;color:var(--muted);line-height:1.5}
+.q{margin:14px 0 22px;scroll-margin-top:90px}
+.qrow{display:flex;gap:12px;align-items:baseline}
+.qn{flex:none;min-width:2em;font-weight:700;text-align:right}
+.stem{white-space:pre-wrap}
+.word{font-size:19px;letter-spacing:.08em;border-bottom:2px solid var(--ink)}
+.opts{display:grid;gap:4px;margin:4px 0 0 3em}
+.opt{display:flex;gap:10px;align-items:baseline;text-align:left;border:1px solid transparent;background:transparent;border-radius:6px;padding:2px 10px;font-family:var(--serif);font-size:17px;line-height:1.8}
+.opt:hover{background:var(--soft)}
+.ob{flex:none;width:1.6em;height:1.6em;line-height:1.5em;text-align:center;border:1.5px solid var(--ink);border-radius:50%;font-size:13px;font-family:var(--sans);font-weight:500}
+.opt.sel{background:var(--soft);border-color:var(--acc)}
+.opt.sel .ob{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.opt.correct{background:var(--ok-bg);border-color:var(--ok)}
+.opt.correct .ob{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.opt.wrong .ob{background:var(--bad);color:#fff;border-color:var(--bad)}
+.review .opt{cursor:default}
+.slot{display:inline-block;min-width:3.2em;height:1.5em;border-bottom:1.5px solid var(--ink);vertical-align:-3px;margin:0 3px;text-align:center}
+.slot.star{border:1.5px solid var(--ink);border-radius:3px;color:var(--mark);font-weight:700}
+.passage{border:1px solid var(--line);border-radius:6px;padding:14px 20px;margin:10px 0 14px;white-space:pre-wrap;background:var(--paper);position:relative}
+.passage .pl{position:absolute;top:-12px;left:12px;background:var(--paper);padding:0 8px;font-weight:700;font-size:14px}
+.blank{display:inline-block;min-width:2.2em;padding:0 6px;margin:0 2px;border:1.5px solid var(--ink);border-radius:3px;text-align:center;font-weight:700;line-height:1.5;font-size:15px}
+.info{border:1.5px solid var(--ink);padding:14px 18px;margin:10px 0 16px;line-height:1.8}
+.info-t{text-align:center;font-weight:700;font-size:19px;margin-bottom:8px;border-bottom:1px solid var(--ink)}
+.info table{border-collapse:collapse;width:100%;margin-bottom:8px}
+.info th,.info td{border:1px solid var(--ink);padding:3px 10px;text-align:left;font-weight:400}
+.info th{background:var(--soft);white-space:nowrap}
+.info ul{margin:0;padding-left:20px;font-size:15px}
+.exp{margin:6px 0 0 3em;padding:8px 12px;border-left:3px solid var(--acc);background:var(--soft);font-family:var(--sans);font-size:13.5px;line-height:1.7}
+.exp b.ok{color:var(--ok)} .exp b.ng{color:var(--bad)}
+.exp .tr{margin-top:6px;font-family:var(--serif);font-size:15px;color:var(--ink)}
+
+/* 解答用紙 */
+.sheet{position:sticky;top:78px;max-height:calc(100vh - 94px);overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:12px}
+.sheet h3{margin:0 0 2px;font-family:var(--serif);font-size:16px;text-align:center;letter-spacing:.3em}
+.sheet .cnt{text-align:center;font-size:12px;color:var(--muted);margin-bottom:8px}
+.sr{display:flex;align-items:center;gap:6px;padding:2px 0;border-bottom:1px dotted var(--line)}
+.sr .sn{flex:none;width:30px;border:0;background:transparent;text-align:right;font-weight:700;font-size:13px;padding:0}
+.sr .sn:hover{text-decoration:underline}
+.sb{width:30px;height:20px;border:1.5px solid var(--ink);border-radius:50%;background:transparent;font-size:11px;padding:0;line-height:17px;text-align:center}
+.sb:hover{background:var(--soft)}
+.sb.sel{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.sheet.ro .sb{pointer-events:none}
+.sheet .sec-t{font-size:12px;color:var(--muted);margin:10px 0 2px;font-weight:700}
+
+/* 聴解 */
+.lcard{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:26px 32px 28px;font-family:var(--serif);min-width:0}
+.lprog{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:16px}
+.lprog i{width:18px;height:6px;border-radius:3px;background:var(--line)}
+.lprog i.done{background:var(--acc)}
+.lprog i.cur{background:var(--mark)}
+.linst{background:var(--soft);padding:10px 14px;border-radius:6px;margin-bottom:16px;font-size:15px;line-height:1.8}
+.linst small{display:block;font-family:var(--sans);font-size:12.5px;color:var(--muted);margin-top:2px}
+.lnum{font-size:44px;font-weight:700;line-height:1}
+.lnum small{font-size:15px;font-weight:600;margin-left:10px;color:var(--muted)}
+.scene{border:1.5px dashed var(--ink);border-radius:8px;padding:14px 18px;margin:14px 0;font-size:17px;line-height:1.9}
+.scene b{font-family:var(--sans);font-size:12px;display:block;color:var(--muted);letter-spacing:.1em}
+.audio{display:flex;align-items:center;gap:14px;margin:18px 0;padding:12px 14px;border:1px solid var(--line);border-radius:8px;font-family:var(--sans)}
+.wave{display:flex;gap:3px;align-items:center;height:22px}
+.wave i{width:4px;height:6px;background:var(--line);border-radius:2px}
+.audio.on .wave i{background:var(--mark);animation:wv .9s ease-in-out infinite}
+.audio.on .wave i:nth-child(2){animation-delay:.15s}.audio.on .wave i:nth-child(3){animation-delay:.3s}.audio.on .wave i:nth-child(4){animation-delay:.45s}.audio.on .wave i:nth-child(5){animation-delay:.6s}
+@keyframes wv{0%,100%{height:5px}50%{height:22px}}
+.astate{color:var(--muted);font-size:13px}
+.nums{display:flex;gap:14px;margin:8px 0 0 0}
+.nums .opt{border:1.5px solid var(--ink);border-radius:10px;padding:10px 26px;font-size:24px;font-weight:700;justify-content:center;font-family:var(--sans)}
+.nums .opt .ob{display:none}
+.nums .opt.sel{background:var(--acc);color:var(--acc-ink)}
+.lfoot{display:flex;justify-content:space-between;gap:10px;margin-top:22px;font-family:var(--sans);flex-wrap:wrap}
+.script{margin-top:12px;padding:10px 14px;background:var(--soft);border-radius:6px;font-size:15px;line-height:1.9;white-space:pre-wrap}
+
+/* 結果 */
+.result{max-width:960px;margin:0 auto;padding:24px 16px 80px}
+.verdict{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:26px 30px;display:grid;gap:18px}
+.verdict .big{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.verdict .pf{font-family:var(--serif);font-size:44px;font-weight:700;line-height:1}
+.verdict .pf.ok{color:var(--ok)} .verdict .pf.ng{color:var(--bad)}
+.verdict .tot{font-size:20px;font-variant-numeric:tabular-nums}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.sc{border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.sc .t{font-size:12.5px;color:var(--muted)}
+.sc .v{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.sc .v small{font-size:14px;font-weight:400;color:var(--muted)}
+.meter{height:8px;background:var(--soft);border-radius:4px;position:relative;margin-top:6px;overflow:visible}
+.meter i{display:block;height:100%;border-radius:4px;background:var(--acc)}
+.meter i.low{background:var(--bad)}
+.meter s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--mark);text-decoration:none}
+.sc .st{font-size:12px;margin-top:4px}
+table.det{width:100%;border-collapse:collapse;font-size:14px}
+table.det th,table.det td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left}
+table.det td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:26px 0 12px;align-items:center}
+.tab{border:1.5px solid var(--line);background:var(--paper);border-radius:99px;padding:5px 14px;font-size:14px}
+.tab.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.rv{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px 28px 20px;font-family:var(--serif);font-size:17px;line-height:2}
+.rv .paper{border:0;padding:0}
+
+/* ダイアログ・トースト */
+.modal{position:fixed;inset:0;background:rgba(10,14,24,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.on{display:flex}
+.dlg{background:var(--paper);border-radius:10px;padding:24px;max-width:420px;width:100%;display:grid;gap:14px}
+.dlg h3{margin:0;font-size:17px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:8px;z-index:60;display:none;font-size:14px}
+.toast.on{display:block}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .sheet{position:fixed;inset:auto 0 0 0;top:auto;max-height:55vh;border-radius:12px 12px 0 0;z-index:30;display:none;box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+  .sheet.open{display:block}
+  .paper{padding:18px 16px 28px;font-size:16px}
+  .opts{margin-left:0}
+  .exp{margin-left:0}
+  .lcard{padding:18px 16px}
+  .cover-top,.cover-body{padding-left:18px;padding-right:18px}
+  .modes{grid-template-columns:1fr}
+  .bar .mid{order:3;width:100%;margin:0}
+}
+@media (min-width:901px){#sheetBtn{display:none}}
+</style>
+</head>
+<body>
+
+<!-- 開始 -->
+<section id="s-start" class="screen on">
+  <div class="start">
+    <div class="cover">
+      <div class="cover-top">
+        <span class="lv" id="coverLv">N3</span>
+        <h1>日本語能力試験　実戦模擬試験</h1>
+        <p>JLPT 모의시험 · 실제 시험과 같은 교시 구성과 제한 시간 · 문제는 모두 오리지널입니다</p>
+      </div>
+      <div class="cover-body">
+        <div class="lvtabs" role="tablist" aria-label="급수 선택">
+          <button class="lvtab on" data-lv="N3" role="tab">N3</button>
+          <button class="lvtab" data-lv="N2" role="tab">N2</button>
+          <button class="lvtab" data-lv="N1" role="tab">N1</button>
+        </div>
+        <table class="plan" id="planTable"></table>
+        <div class="modes" role="radiogroup" aria-label="시험 모드">
+          <label class="mode"><input type="radio" name="mode" value="real" checked><span><b>실전 모드</b><small>제한 시간 카운트다운, 시간 종료 시 자동 제출, 청해는 문제당 1회만 재생</small></span></label>
+          <label class="mode"><input type="radio" name="mode" value="practice"><span><b>연습 모드</b><small>시간 제한 없음(경과 시간만 표시), 청해 반복 재생과 스크립트 보기 가능</small></span></label>
+        </div>
+        <div class="row">
+          <button class="btn primary big" id="goFull">전 과목 시작</button>
+          <span class="row" id="partBtns"></span>
+        </div>
+        <div class="row">
+          <button class="btn" id="audioTest">음성 테스트</button>
+          <span class="note" id="audioNote"></span>
+        </div>
+        <p class="note" id="passNote"></p>
+        <div id="hist"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 注意事項 -->
+<section id="s-intro" class="screen">
+  <div class="intro"><div class="intro-card" id="introCard"></div></div>
+</section>
+
+<!-- 試験 -->
+<section id="s-exam" class="screen">
+  <header class="bar">
+    <span class="lv">N3</span>
+    <div><div class="sname" id="hName"></div><div class="sko" id="hKo"></div></div>
+    <div class="mid"><small id="tml">残り時間</small><b id="tm">00:00</b></div>
+    <button class="btn" id="sheetBtn">解答用紙</button>
+    <button class="btn primary" id="finishBtn">解答を終了する</button>
+  </header>
+  <div class="layout">
+    <article class="paper" id="paper" style="display:none"></article>
+    <div id="listenHost" style="display:none;min-width:0"></div>
+    <aside class="sheet" id="sheet" aria-label="解答用紙"></aside>
+  </div>
+</section>
+
+<!-- 結果 -->
+<section id="s-result" class="screen">
+  <div class="result" id="resultBox"></div>
+</section>
+
+<div class="modal" id="modal"><div class="dlg" id="dlg"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* JLPT N3 実戦模擬試験 - 오리지널 문제 데이터
+   규칙: 모든 객관식 o 배열은 "정답이 항상 맨 앞(index 0)". 시험 시작 시 앱이 선택지를 섞습니다. */
+const EXAM_N3 = {
+  title: "JLPT N3 実戦模擬試験",
+  sections: [
+    /* ========== 1교시: 言語知識(文字・語彙) 30분 ========== */
+    {
+      id: "vocab", name: "言語知識（文字・語彙）", ko: "언어지식(문자·어휘)", minutes: 30, kind: "paper",
+      intro: [
+        "これから、言語知識（文字・語彙）の試験を始めます。",
+        "試験時間は30分です。",
+        "解答は、解答用紙にマークしてください。"
+      ],
+      groups: [
+        { title: "問題1", cat: "lang", label: "漢字読み",
+          inst: "＿＿＿の言葉の読み方として最もよいものを、1・2・3・4から一つ選びなさい。",
+          ko: "밑줄 친 말의 읽는 방법으로 가장 알맞은 것을 고르세요.",
+          blocks: [{ kind: "plain", items: [
+            { q: "彼は毎朝ジョギングをする<u>習慣</u>がある。", o: ["しゅうかん","しゅうがん","しゅかん","しゅうこん"], e: "習慣(しゅうかん) = 습관." },
+            { q: "来月、友達の<u>結婚</u>式に出席する。", o: ["けっこん","けこん","げっこん","けんこん"], e: "結婚(けっこん) = 결혼. 촉음(っ)을 빠뜨리지 않도록 주의." },
+            { q: "この町は<u>交通</u>が便利だ。", o: ["こうつう","こうとう","きょうつう","こうづう"], e: "交通(こうつう) = 교통." },
+            { q: "<u>汚れ</u>た服を洗濯した。", o: ["よごれ","けがれ","たおれ","くずれ"], e: "汚れる(よごれる) = (때 등으로) 더러워지다." },
+            { q: "彼女は<u>将来</u>、医者になりたいそうだ。", o: ["しょうらい","じょうらい","しょうねん","しょうらん"], e: "将来(しょうらい) = 장래." },
+            { q: "荷物を友達の家に<u>届けた</u>。", o: ["とどけた","ととけた","とじけた","つどけた"], e: "届ける(とどける) = 전달하다·보내다." },
+            { q: "駅で友達と<u>別れた</u>。", o: ["わかれた","はなれた","たおれた","われた"], e: "別れる(わかれる) = 헤어지다. 離れる(はなれる)는 '떨어지다'." },
+            { q: "もっと勉強する<u>機会</u>がほしい。", o: ["きかい","ぎかい","きがい","きっかい"], e: "機会(きかい) = 기회. 議会(ぎかい)와 혼동 주의." }
+          ]}]
+        },
+        { title: "問題2", cat: "lang", label: "表記",
+          inst: "＿＿＿の言葉を漢字で書くとき、最もよいものを、1・2・3・4から一つ選びなさい。",
+          ko: "밑줄 친 말을 한자로 쓸 때 가장 알맞은 것을 고르세요.",
+          blocks: [{ kind: "plain", items: [
+            { q: "<u>けいけん</u>を生かして働きたい。", o: ["経験","経検","径験","軽験"], e: "経験(けいけん) = 경험." },
+            { q: "母は父の<u>かんびょう</u>で疲れている。", o: ["看病","着病","看痛","着痛"], e: "看病(かんびょう) = 간병. 看(보다)을 쓴다." },
+            { q: "会議の<u>じゅんび</u>をする。", o: ["準備","順備","準偏","純備"], e: "準備(じゅんび) = 준비." },
+            { q: "<u>おくじょう</u>から町が見える。", o: ["屋上","屋場","家上","室上"], e: "屋上(おくじょう) = 옥상." },
+            { q: "新しい<u>せいひん</u>を発表する。", o: ["製品","制品","製晶","勢品"], e: "製品(せいひん) = 제품. 製(만들다)." },
+            { q: "寒いので<u>だんぼう</u>をつけた。", o: ["暖房","暖防","援房","緩房"], e: "暖房(だんぼう) = 난방." }
+          ]}]
+        },
+        { title: "問題3", cat: "lang", label: "文脈規定",
+          inst: "（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。",
+          ko: "괄호에 들어갈 말로 가장 알맞은 것을 고르세요.",
+          blocks: [{ kind: "plain", items: [
+            { q: "足を（　　）、しばらく歩けなかった。", o: ["いためて","ぬいて","そろえて","まげて"], e: "足を痛める = 다리를 다치다." },
+            { q: "駅から会社まで（　　）で十五分かかる。", o: ["徒歩","散歩","運転","通行"], e: "徒歩(とほ)で = 걸어서. 散歩는 '산책'." },
+            { q: "試験に（　　）するために、毎日勉強している。", o: ["合格","成功","完成","成長"], e: "試験に合格する. 成功은 계획·사업 등에 쓴다." },
+            { q: "車の前に子どもが（　　）出してきて、驚いた。", o: ["飛び","見え","立ち","持ち"], e: "飛び出す = 갑자기 뛰쳐나오다." },
+            { q: "彼はいつも（　　）な服を着ているので、目立つ。", o: ["派手","複雑","正直","器用"], e: "派手(はで) = 화려함. 그래서 눈에 띈다." },
+            { q: "会議の資料を（　　）しておいてください。", o: ["コピー","ガイド","ゲーム","ジュース"], e: "コピーする = 복사하다." },
+            { q: "部屋が（　　）いたので、掃除をした。", o: ["散らかって","混んで","空いて","曲がって"], e: "散らかる = 어질러지다. 방이 어질러져서 청소." },
+            { q: "このスープは味が（　　）ので、お湯を足した。", o: ["濃い","重い","厚い","深い"], e: "味が濃い = 맛이 진하다." },
+            { q: "来週の旅行について、友達と（　　）している。", o: ["相談","運動","反対","進歩"], e: "相談する = 상의하다." },
+            { q: "祖母は（　　）お茶を入れてくれた。", o: ["ていねいに","ふべんに","ざんねんに","ひまに"], e: "ていねいに = 정성스럽게." },
+            { q: "大雨で、サッカーの試合が（　　）になった。", o: ["中止","出発","注意","故障"], e: "試合が中止になる = 경기가 취소되다." }
+          ]}]
+        },
+        { title: "問題4", cat: "lang", label: "言い換え類義",
+          inst: "＿＿＿の言葉に意味が最も近いものを、1・2・3・4から一つ選びなさい。",
+          ko: "밑줄 친 말과 의미가 가장 가까운 것을 고르세요.",
+          blocks: [{ kind: "plain", items: [
+            { q: "部屋の中は<u>むし暑い</u>。", o: ["暑くて湿気が多い","暑くて暗い","寒くて湿気が多い","暑くて静かだ"], e: "むし暑い = 덥고 습하다." },
+            { q: "彼は<u>ようやく</u>仕事を終えた。", o: ["やっと","すぐに","ゆっくり","きっと"], e: "ようやく = 겨우·마침내 = やっと." },
+            { q: "先生に<u>ほめられた</u>。", o: ["いいと言われた","注意された","質問された","紹介された"], e: "ほめる = 칭찬하다." },
+            { q: "駅で<u>ばったり</u>先生に会った。", o: ["偶然に","急いで","約束どおりに","ゆっくり"], e: "ばったり会う = 우연히 마주치다." },
+            { q: "彼女は<u>おとなしい</u>人だ。", o: ["静かで控えめな","元気で明るい","親切で優しい","真面目で厳しい"], e: "おとなしい = 얌전하고 조용한." }
+          ]}]
+        },
+        { title: "問題5", cat: "lang", label: "用法",
+          inst: "次の言葉の使い方として最もよいものを、1・2・3・4から一つ選びなさい。",
+          ko: "다음 말의 사용법으로 가장 알맞은 것을 고르세요.",
+          blocks: [{ kind: "plain", word: true, items: [
+            { q: "ぐっすり", o: ["昨日はぐっすり眠れたので、元気だ。","ぐっすり歩いて駅に着いた。","宿題をぐっすり終えた。","コーヒーをぐっすり飲んだ。"], e: "ぐっすり는 '푹 잠들다'와 함께 쓴다." },
+            { q: "しばらく", o: ["しばらく待っても、バスは来なかった。","この店は昨日しばらく休みでした。","彼はしばらく背が高い。","しばらく宿題を全部終わらせた。"], e: "しばらく = 잠시·한동안. 시간의 경과를 나타낸다." },
+            { q: "ふくざつ", o: ["この道はふくざつで、よく迷ってしまう。","このお菓子はふくざつで食べやすい。","彼の部屋はふくざつで、きれいだ。","ふくざつな料理は簡単に作れる。"], e: "複雑 = 복잡함. 나머지는 뒤 문맥과 모순." },
+            { q: "引き受ける", o: ["友達の頼みを引き受けて、引っ越しを手伝った。","電車の中で、席を引き受けた。","雨が降ってきたので、かさを引き受けた。","先生に宿題を引き受けた。"], e: "引き受ける = (부탁·일을) 맡다." },
+            { q: "あふれる", o: ["大雨で川の水があふれ、道路が水に浸かった。","雨が強くて、傘があふれた。","彼は力があふれて、重いかばんを持った。","電車があふれて、駅に着いた。"], e: "あふれる = 넘치다." }
+          ]}]
+        }
+      ]
+    },
+
+    /* ========== 2교시: 言語知識(文法)・読解 70분 ========== */
+    {
+      id: "gr", name: "言語知識（文法）・読解", ko: "언어지식(문법)·독해", minutes: 70, kind: "paper",
+      intro: [
+        "これから、言語知識（文法）・読解の試験を始めます。",
+        "試験時間は70分です。",
+        "解答は、解答用紙にマークしてください。"
+      ],
+      groups: [
+        { title: "問題1", part: "文法", cat: "lang", label: "文法形式の判断",
+          inst: "次の文の（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。",
+          ko: "문장의 괄호에 들어갈 말로 가장 알맞은 것을 고르세요.",
+          blocks: [{ kind: "plain", items: [
+            { q: "雨が降っている（　　）、彼は傘を持たずに出かけた。", o: ["のに","ので","ために","から"], e: "のに = 역접(~인데도). 비가 오는데도 우산 없이 나갔다." },
+            { q: "日本に（　　）から、一年になります。", o: ["来て","来る","来た","来ない"], e: "〜てから一年になる = ~한 지 1년이 됐다." },
+            { q: "私は夏休みに北海道へ行く（　　）です。", o: ["つもり","はず","ところ","ばかり"], e: "つもり = ~할 생각(의지·계획)." },
+            { q: "この本は子どもでも（　　）やすい。", o: ["読み","読む","読んで","読んだ"], e: "동사 ます형 + やすい = ~하기 쉽다." },
+            { q: "先生が私に本を（　　）。", o: ["くださいました","さしあげました","いただきました","もらいました"], e: "선생님이 나에게 주다 → くださる. いただく·もらう는 받는 사람이 주어." },
+            { q: "毎日練習した（　　）、試合に勝てた。", o: ["おかげで","せいで","くせに","わけで"], e: "おかげで = 덕분에(좋은 결과). せいで는 나쁜 결과에 쓴다." },
+            { q: "彼女は歌が上手なだけ（　　）、ダンスも得意だ。", o: ["でなく","がなく","にない","もなく"], e: "〜だけでなく、〜も = ~뿐만 아니라 ~도." },
+            { q: "もし宝くじが当たっ（　　）、世界旅行をしたい。", o: ["たら","ても","ながら","ので"], e: "もし〜たら = 만약 ~하면(가정)." },
+            { q: "母に（　　）、毎朝散歩を始めた。", o: ["すすめられて","すすめさせて","すすめて","すすめた"], e: "수동형: 어머니가 권해서(권유받아서)." },
+            { q: "駅に着いた（　　）、電車が出てしまった。", o: ["とたんに","うちに","ながら","ばかりに"], e: "〜たとたん(に) = ~하자마자(뜻밖의 일)." },
+            { q: "日本語を勉強する（　　）、日本の文化にも興味を持つようになった。", o: ["につれて","について","にとって","によって"], e: "〜につれて = ~함에 따라(변화가 함께 진행)." },
+            { q: "A「田中さんはいらっしゃいますか。」\nB「田中は今、外出して（　　）。」", o: ["おります","いらっしゃいます","おいでになります","なさいます"], e: "자기 쪽 사람(田中)을 낮추는 겸양어 → おります." },
+            { q: "この問題は難しくて、先生（　　）わからなかったそうだ。", o: ["さえ","こそ","ほど","ばかり"], e: "さえ = ~조차(극단적인 예)." }
+          ]}]
+        },
+        { title: "問題2", part: "文法", cat: "lang", label: "文の組み立て",
+          inst: "次の文の ★ に入る最もよいものを、1・2・3・4から一つ選びなさい。",
+          ko: "★ 에 들어갈 가장 알맞은 것을 고르세요. (문장을 올바른 순서로 배열했을 때 ★ 자리)",
+          blocks: [{ kind: "sort", items: [
+            { pre: "私は", words: ["友達と","来月","旅行に","行く"], order: [1,0,2,3], star: 1, post: "予定です。", e: "私は来月友達と旅行に行く予定です。★＝友達と" },
+            { pre: "この店のラーメンは", words: ["ほど","食べに来る","遠くから","人がいる"], order: [2,1,3,0], star: 2, post: "有名だ。", e: "遠くから食べに来る人がいるほど有名だ。★＝人がいる" },
+            { pre: "天気がいい", words: ["ので","散歩に","行く","公園へ"], order: [0,3,1,2], star: 1, post: "ことにした。", e: "天気がいいので公園へ散歩に行くことにした。★＝公園へ" },
+            { pre: "先生に", words: ["もらった","教えて","おかげで","日本語が"], order: [1,0,2,3], star: 2, post: "上手になりました。", e: "先生に教えてもらったおかげで日本語が上手になりました。★＝おかげで" },
+            { pre: "彼は", words: ["電気を","消して","から","部屋の"], order: [3,0,1,2], star: 2, post: "出かけた。", e: "彼は部屋の電気を消してから出かけた。★＝消して" }
+          ]}]
+        },
+        { title: "問題3", part: "文法", cat: "lang", label: "文章の文法",
+          inst: "次の文章を読んで、文章全体の内容を考えて、［１］から［５］の中に入る最もよいものを、1・2・3・4から一つ選びなさい。",
+          ko: "글 전체의 내용을 생각하며 빈칸에 들어갈 가장 알맞은 것을 고르세요.",
+          blocks: [{ kind: "cloze",
+            text: "私は最近、朝早く起きて散歩をするようにしています。最初は、朝起きるのがとてもつらかった［１］、続けているうちに、だんだん楽になってきました。朝の空気は気持ちがいい［２］、歩いていると、いろいろなことを考えられます。先週は、近所の公園で［３］人と友達になりました。その人は毎朝、犬と一緒に散歩している［４］。今では、散歩に行くのが楽しみで、［５］休みの日でも早く目が覚めます。",
+            items: [
+              { o: ["けれど","から","ので","ために"], e: "앞뒤가 역접 관계: 힘들었지만(けれど) 계속하다 보니 편해졌다." },
+              { o: ["ので","のに","なら","でも"], e: "이유: 기분이 좋아서(ので) 걸으면서 여러 생각을 할 수 있다." },
+              { o: ["知り合った","知り合う","知り合って","知り合い"], e: "뒤의 명사(人)를 수식하는 과거형 → 知り合った人." },
+              { o: ["そうです","ところです","ばかりです","わけです"], e: "남에게 들은 정보 → ~そうです(전언)." },
+              { o: ["たとえ","もし","まるで","もっと"], e: "たとえ〜でも = 설령 ~라도." }
+            ]
+          }]
+        },
+        { title: "問題4", part: "読解", cat: "read", label: "短文",
+          inst: "次の(1)から(4)の文章を読んで、質問に答えなさい。答えは、1・2・3・4から最もよいものを一つ選びなさい。",
+          ko: "짧은 글을 읽고 질문에 답하세요.",
+          blocks: [
+            { kind: "passage", label: "(1)", text: "件名：来週の打ち合わせについて\n\n田中さん\n\nお疲れさまです。来週の火曜日の打ち合わせですが、会議室の都合で、開始時間が午前十時から午後三時に変更になりました。資料は前日までにメールで送ります。三時では都合が悪い場合は、今日中にご連絡ください。\n\n山本",
+              items: [{ q: "このメールで、山本さんが田中さんに伝えたいことは何か。", o: ["打ち合わせの時間が変わったので、都合が悪ければ連絡してほしい。","打ち合わせの場所が変わったので、会議室に来てほしい。","打ち合わせの資料を、今日中に送ってほしい。","打ち合わせが中止になったので、来なくてよい。"], e: "시작 시간이 오전 10시→오후 3시로 변경, 사정이 안 되면 오늘 중 연락." }] },
+            { kind: "passage", label: "(2)", text: "【図書館からのお知らせ】\n十二月二十八日から一月四日まで、図書館は休みです。この間、借りた本は、入口の返却ポストに入れてください。本を借りたい人は、二十七日までに、受付で手続きをしてください。一月五日からは、いつもどおり九時から開いています。",
+              items: [{ q: "本を借りたい人は、いつまでに手続きをしなければならないか。", o: ["十二月二十七日","十二月二十八日","一月四日","一月五日"], e: "빌리려면 27일까지 접수처에서 수속(휴관은 28일부터)." }] },
+            { kind: "passage", label: "(3)", text: "私は先月から、スマートフォンを見る時間を減らす努力をしている。寝る一時間前になったら、スマートフォンをかばんに入れることにしたのだ。最初は不安だったが、今は本を読む時間が増えて、よく眠れるようになった。",
+              items: [{ q: "「私」は、スマートフォンについてどうしているか。", o: ["寝る一時間前から、見ないようにしている。","一日中、かばんに入れておく。","本を読むときだけ、使っている。","よく眠れないので、見る時間を増やした。"], e: "잠자기 1시간 전부터 가방에 넣어 보지 않는다." }] },
+            { kind: "passage", label: "(4)", text: "【傘の貸し出しのご案内】\n当店では、雨の日に傘を無料でお貸ししています。お借りになった傘は、三日以内に、当店のどの店舗にでもお返しください。返却が遅れた場合は、一本につき三百円をいただきます。",
+              items: [{ q: "傘を借りた人が、五日後に返した場合、どうなるか。", o: ["三百円払わなければならない。","無料で返せる。","傘をもらえる。","借りた店にしか返せない。"], e: "3일 이내 반납이 원칙, 늦으면 1개당 300엔." }] }
+          ]
+        },
+        { title: "問題5", part: "読解", cat: "read", label: "中文",
+          inst: "次の(1)から(3)の文章を読んで、質問に答えなさい。答えは、1・2・3・4から最もよいものを一つ選びなさい。",
+          ko: "중간 길이의 글을 읽고 질문에 답하세요.",
+          blocks: [
+            { kind: "passage", label: "(1)", text: "大学に入るために、私は初めて一人暮らしを始めた。実家にいたころは、料理も掃除も母がしてくれていたので、自分でやる必要がなかった。ところが、一人になると、毎日の食事を作るだけでも大変で、最初の一か月は、コンビニの弁当ばかり食べていた。\n　しかし、ある日、友達が作ってくれたカレーがとてもおいしくて、私も作ってみたいと思った。インターネットで作り方を調べて、休みの日に挑戦してみた。味は友達のカレーにはかなわなかったが、自分で作ったものを食べると、不思議なほど満足できた。それから、少しずつ料理をするようになった。今では、母に「上手になったね」と言われるのが、私のひそかな楽しみになっている。",
+              items: [
+                { q: "「私」が、最初の一か月、コンビニの弁当ばかり食べていたのはなぜか。", o: ["食事を作るのが大変だったから。","コンビニの弁当がおいしかったから。","母が弁当を送ってきたから。","友達が弁当を買ってくれたから。"], e: "「毎日の食事を作るだけでも大変で」가 이유." },
+                { q: "「私」について、正しいものはどれか。", o: ["友達のカレーを食べて、料理に興味を持った。","友達のカレーよりおいしいカレーが作れた。","母に料理を習いに実家へ帰った。","今は料理が嫌いになった。"], e: "친구의 카레를 계기로 요리를 시작했다. 맛은 친구 카레에 못 미쳤다(かなわなかった)." }
+              ] },
+            { kind: "passage", label: "(2)", text: "最近、本を買わずに図書館で借りる人が増えているそうだ。理由は、本の値段が上がったことだけではない。借りた本には返す日が決まっているので、「その日までに読もう」という気持ちになり、最後まで読めるからだという人もいる。\n　私は以前、読みたい本をすぐに買っていたが、読み終わらないまま、部屋に積んであるだけだった。図書館を使い始めてからは、本棚の本も整理できて、部屋もすっきりした。ただ、人気のある本は、借りるまでに何週間も待たなければならないのが、少し残念だ。",
+              items: [
+                { q: "筆者が、図書館を使うようになってよかったと思っていることは何か。", o: ["部屋が片付いたこと。","本の値段が安くなったこと。","読みたい本をすぐに借りられること。","人気のある本を待たずに読めること。"], e: "「部屋もすっきりした」. 인기 있는 책은 오래 기다려야 한다." },
+                { q: "「少し残念だ」とあるが、何が残念なのか。", o: ["人気のある本は、借りるのに時間がかかること。","図書館が遠いこと。","借りた本を返さなければならないこと。","読み終わらない本が増えたこと。"], e: "인기 있는 책은 빌리기까지 몇 주를 기다려야 한다." }
+              ] },
+            { kind: "passage", label: "(3)", text: "入社して間もないころ、私は取引先に送る書類に間違いがあることに気づいた。上司に言わなければならないと思ったが、怒られるのが怖くて、その日は何も言えなかった。次の日、上司の方から「何か困っていることはないか」と聞かれ、私は思い切ってミスのことを話した。上司は怒らずに、「すぐに言ってくれれば、もっと簡単に直せたのに」と言って、一緒に取引先に連絡してくれた。\n　その経験から、私は、悪いことほど早く報告することが大切だと学んだ。今では、後輩にも同じことを伝えるようにしている。",
+              items: [
+                { q: "「私」が、書類の間違いをすぐに報告しなかったのはなぜか。", o: ["上司に怒られると思ったから。","間違いに気づかなかったから。","上司が忙しそうだったから。","取引先に連絡したくなかったから。"], e: "「怒られるのが怖くて」." },
+                { q: "上司が「すぐに言ってくれれば、もっと簡単に直せたのに」と言った意味は何か。", o: ["報告が遅れたことを残念に思っている。","書類は直さなくてもいいと思っている。","私が書類を作ったことをほめている。","次からは自分で直せと言っている。"], e: "〜のに = 아쉬움. 빨리 말했으면 쉽게 고쳤을 텐데." }
+              ] }
+          ]
+        },
+        { title: "問題6", part: "読解", cat: "read", label: "長文",
+          inst: "次の文章を読んで、質問に答えなさい。答えは、1・2・3・4から最もよいものを一つ選びなさい。",
+          ko: "긴 글을 읽고 질문에 답하세요.",
+          blocks: [
+            { kind: "passage", text: "私の住む町には、古い商店街がある。昔は買い物をする人でにぎわっていたそうだが、近くに大きなショッピングセンターができてから、客が減り、閉まる店が増えた。\n　そんな商店街を元気にしようと、去年から、地元の高校生たちが「週末市」を始めた。毎週土曜日の午前中、商店街の道に、高校生が作ったパンやアクセサリーなどを並べるのだ。最初は、足を止める人も少なかった。しかし、高校生が店の人に挨拶をして、売り方を相談したり、SNSで宣伝したりするうちに、少しずつ人が集まるようになった。\n　先月、私も週末市に行ってみた。高校生が焼いたパンはとてもおいしくて、つい三つも買ってしまった。パンを買った後、近くの肉屋でコロッケを買い、八百屋で野菜も買った。高校生のおかげで、普段は通り過ぎるだけだった店にも立ち寄ることができたのだ。\n　肉屋の主人は、「若い人たちが来てくれて、店が明るくなった。次の世代に商店街を残せるかもしれないと思えるようになった」と話していた。週末市は、商品を売るだけの場ではなく、町の人と人をつなぐ場にもなっているのだと思う。",
+              items: [
+                { q: "商店街の客が減ったのはなぜか。", o: ["近くに大きなショッピングセンターができたから。","店の人が高齢になったから。","週末市が始まったから。","高校生が商店街に来なくなったから。"], e: "「近くに大きなショッピングセンターができてから、客が減り」." },
+                { q: "週末市に、だんだん人が集まるようになったのはなぜか。", o: ["高校生が店の人と相談し、SNSで宣伝したから。","パンの値段が安くなったから。","商店街が新しくなったから。","土曜日以外にも開かれるようになったから。"], e: "「店の人に挨拶をして、売り方を相談したり、SNSで宣伝したり」." },
+                { q: "「私」が週末市に行って、よかったと思っていることは何か。", o: ["普段は入らない店にも立ち寄れたこと。","高校生にパンの作り方を教えてもらえたこと。","高校生がパンを安く売ってくれたこと。","肉屋の主人と友達になれたこと。"], e: "「普段は通り過ぎるだけだった店にも立ち寄ることができた」." },
+                { q: "筆者がこの文章で最も言いたいことは何か。", o: ["週末市は商品を売るだけでなく、人と人をつなぐ役割もある。","週末市はもっとたくさんの商品を売るべきだ。","商店街の店は全部、週末市に参加するべきだ。","高校生は勉強に集中するべきだ。"], e: "마지막 단락: 물건을 파는 곳일 뿐 아니라 사람과 사람을 잇는 장소." }
+              ] }
+          ]
+        },
+        { title: "問題7", part: "読解", cat: "read", label: "情報検索",
+          inst: "右のページは、プールの利用案内である。下の質問に答えなさい。答えは、1・2・3・4から最もよいものを一つ選びなさい。",
+          ko: "수영장 이용 안내를 보고 질문에 답하세요.",
+          blocks: [
+            { kind: "info",
+              html: "<div class='info'><div class='info-t'>さくら市民プール　利用案内</div><table><tr><th>開館時間</th><td>平日 10:00〜21:00　／　土日・祝日 9:00〜18:00</td></tr><tr><th>休館日</th><td>毎週月曜日（月曜日が祝日の場合は、その次の日）</td></tr><tr><th rowspan='3'>料金</th><td>大人（高校生以上）　500円</td></tr><tr><td>小・中学生　200円</td></tr><tr><td>幼児（小学生より小さい子ども）　無料</td></tr></table><ul><li>平日の午後6時以降は「夜間割引」で、大人は300円になります。（中学生以下は入れません）</li><li>水着と水泳帽を必ず着用してください。</li><li>小学生以下のお子さんは、必ず保護者といっしょに入ってください。</li></ul></div>",
+              items: [
+                { q: "大学生の山田さんは、水曜日の午後七時にプールに行く。料金はいくらか。", o: ["三百円","二百円","五百円","無料"], e: "대학생=어른(고교생 이상). 평일 18시 이후는 야간 할인 300엔." },
+                { q: "田中さん（三十五歳）は、小学三年生の子どもと五歳の子どもを連れて、土曜日の午前十時に行く。料金は全部でいくらか。", o: ["七百円","九百円","千二百円","五百円"], e: "어른 500 + 초등학생 200 + 유아 0 = 700엔." }
+              ] }
+          ]
+        }
+      ]
+    },
+
+    /* ========== 3교시: 聴解 40분 ========== */
+    {
+      id: "listen", name: "聴解", ko: "청해", minutes: 40, kind: "listen",
+      intro: [
+        "これから、聴解の試験を始めます。",
+        "音声は、問題ごとに一度だけ流れます。（練習モードでは何度でも聞けます）",
+        "選んだ答えは、解答用紙にマークしてください。"
+      ],
+      groups: [
+        { title: "問題1", cat: "listen", label: "課題理解", type: "task",
+          inst: "問題1では、まず質問を聞いてください。それから話を聞いて、問題用紙の1から4の中から、最もよいものを一つ選んでください。",
+          ko: "먼저 질문을 듣고, 대화를 들은 뒤 알맞은 것을 고르세요.",
+          items: [
+            { lead: "会社で、女の人と男の人が話しています。", lines: [["F","山田さん、明日の会議の資料、できましたか。"],["M","はい、パソコンでは作ったんですが、まだ印刷していません。"],["F","そうですか。じゃ、人数分印刷して、会議室に置いておいてください。あ、あと、コピー機の紙が少なくなっていたので、先に入れておいたほうがいいですよ。"],["M","わかりました。"]], q: "男の人は、このあとまず何をしますか。", o: ["コピー機に紙を入れる","資料を作る","資料を会議室に置く","会議室を予約する"], e: "순서: 종이 보충 → 인쇄 → 회의실에 놓기. '먼저' 해야 할 일은 종이를 넣는 것." },
+            { lead: "郵便局で、男の人と女の人が話しています。", lines: [["M","すみません、この荷物を送りたいんですが。"],["F","はい。こちらの用紙に、送り先の住所とお名前を書いてください。"],["M","あ、住所のメモを家に忘れてしまいました。"],["F","携帯電話に入っていませんか。"],["M","ああ、それなら入っています。じゃ、見ながら書きます。それから、荷物の中は割れ物なんですが。"],["F","では、「割れ物」というシールを貼りますので、用紙を書き終わったら、お持ちください。"]], q: "男の人は、まず何をしますか。", o: ["携帯電話で住所を見る","家に住所のメモを取りに帰る","シールを貼る","荷物の中身を見せる"], e: "휴대폰에 주소가 있어서 그것을 보며 용지를 쓴다." },
+            { lead: "大学で、女の学生と先生が話しています。", lines: [["F","先生、レポートの提出日を延ばしていただけませんか。"],["M","どうしたんですか。"],["F","実は、先週から風邪で、あまり書けていなくて。"],["M","そうですか。じゃ、来週の金曜日まで待ちましょう。ただし、病院でもらった証明書を、今週中に事務室に出してください。"],["F","わかりました。"]], q: "女の学生は、今週中に何をしなければなりませんか。", o: ["事務室に証明書を出す","レポートを先生に出す","病院で薬をもらう","先生に電話する"], e: "리포트는 다음 주 금요일까지. 이번 주 안에는 증명서를 사무실에 제출." },
+            { lead: "家で、女の人と男の人が話しています。", lines: [["F","ねえ、今夜の晩ご飯なんだけど、お父さんも早く帰ってくるって。"],["M","そう。じゃあ、四人分作らないとね。ご飯は炊いてあるの？"],["F","まだ。炊飯器は私がセットするから、あなたは野菜を切ってくれる？"],["M","うん、わかった。でも、その前に、買い物に行ったほうがいいんじゃない？　にんじんがないよ。"],["F","あ、そうだった。じゃあ、お願い。"]], q: "男の人は、このあとまず何をしますか。", o: ["買い物に行く","ご飯を炊く","野菜を切る","お父さんに電話する"], e: "야채를 썰기 '전에' 당근이 없으니 장보기를 먼저." },
+            { lead: "店で、男の人と店員が話しています。", lines: [["M","すみません、先週ここで買ったこの靴なんですが、少し小さくて。"],["F","申し訳ありません。サイズの交換でよろしいですか。"],["M","はい。でも、同じ靴の大きいサイズがなければ、返品したいです。"],["F","確認いたします。……あ、同じものの、一つ大きいサイズがございました。"],["M","よかった。じゃあ、それをお願いします。"],["F","では、レシートをお見せください。"],["M","あ、はい。ええと、かばんの中にあるので、ちょっと待ってください。"]], q: "男の人は、このあと何をしますか。", o: ["かばんからレシートを出す","返品の手続きをする","靴を履いてみる","別の店で靴を探す"], e: "큰 사이즈가 있어서 교환 진행 → 영수증을 꺼낸다." },
+            { lead: "旅行の計画について、女の人と男の人が話しています。", lines: [["F","来週の旅行のホテルなんだけど、まだ予約してないの？"],["M","うん。ネットで調べたんだけど、安いホテルは駅から遠いし、駅に近いホテルは高いんだ。"],["F","荷物が多いから、駅に近いほうがいいよ。値段は少し高くても。"],["M","そうだね。じゃ、駅前のホテルに電話してみる。"],["F","ネットで予約したほうが、安いんじゃない？"],["M","あ、そうか。じゃ、ネットでもう一度見てみる。"]], q: "男の人は、このあとまず何をしますか。", o: ["ネットで駅前のホテルを調べる","ホテルに電話する","駅まで歩いてみる","荷物を整理する"], e: "전화하려다 '인터넷 예약이 더 싸다'는 말에 인터넷으로 다시 확인." }
+          ]
+        },
+        { title: "問題2", cat: "listen", label: "ポイント理解", type: "point",
+          inst: "問題2では、まず質問を聞いてください。そのあと、問題用紙の選択肢を読んでください。読む時間があります。それから話を聞いて、問題用紙の1から4の中から、最もよいものを一つ選んでください。",
+          ko: "질문 → 선택지 → 대화를 듣고 알맞은 것을 고르세요.",
+          items: [
+            { lead: "会社で、女の人と男の人が話しています。", lines: [["F","山田さん、顔色が悪いけど、大丈夫？"],["M","ええ、昨日の夜、うるさくて、あまり眠れなかったんです。"],["F","隣の部屋の人？"],["M","いえ、上の階の人です。夜中に、子どもが走り回っているみたいで。"]], q: "男の人は、どうして眠れなかったのですか。", o: ["上の階の音が気になったから","仕事が忙しかったから","隣の部屋がうるさかったから","具合が悪かったから"], e: "옆방이 아니라 위층(上の階)." },
+            { lead: "女の人と男の人が、レストランについて話しています。", lines: [["M","このレストラン、いつも並んでるよね。"],["F","うん。おいしいだけじゃなくて、安いから人気があるんだって。"],["M","へえ。ぼくはてっきり、料理の量が多いからだと思ってたよ。"],["F","それもあるかもしれないけど、いちばんの理由は、値段みたい。"]], q: "このレストランが人気がある、いちばんの理由は何ですか。", o: ["値段が安いこと","料理の量が多いこと","店がきれいなこと","駅から近いこと"], e: "「いちばんの理由は、値段」." },
+            { lead: "日本語学校で、女の人と男の人が話しています。", lines: [["F","田中さん、最近、日本語のクラスに来ませんね。"],["M","ええ、先月から仕事の時間が変わって、夜のクラスに間に合わなくなったんです。"],["F","じゃあ、朝のクラスはどうですか。"],["M","朝は、ちょっと……。電車が混むので、苦手なんです。"]], q: "男の人が日本語のクラスに行かなくなったのは、どうしてですか。", o: ["仕事の時間が変わって、夜のクラスに間に合わないから","電車が混んでいるから","日本語に飽きたから","クラスがなくなったから"], e: "전차 혼잡은 아침 클래스를 꺼리는 이유일 뿐, 결석의 직접 원인은 근무시간 변경." },
+            { lead: "会社で、女の人と男の人が、出張について話しています。", lines: [["F","出張はどうでしたか。"],["M","仕事は順調だったんですが、天気が悪くて、帰りの飛行機が遅れたんです。"],["F","それは大変でしたね。"],["M","ええ。でも、空港で食べた魚料理が、すごくおいしかったので、まあ、よかったです。"]], q: "男の人は、出張についてどう思っていますか。", o: ["飛行機が遅れたが、料理がおいしくてよかった","仕事がうまくいかなくて、残念だった","天気が良くて、気持ちがよかった","空港の食事がまずくて、がっかりした"], e: "일은 순조, 비행기는 지연, 하지만 음식이 맛있어서 '그럭저럭 좋았다'." },
+            { lead: "学校で、先生と女の学生が話しています。", lines: [["M","山本さん、この前の宿題だけど、ほとんど正しく書けていたよ。"],["F","ありがとうございます。でも、漢字が苦手で……。"],["M","漢字は少しずつ覚えればいいよ。それより、文章を読むのが速くなったね。"],["F","毎日、ニュースを読んでいるからでしょうか。"],["M","きっとそうだよ。"]], q: "先生は、女の学生のどんなところをほめていますか。", o: ["文章を読むのが速くなったこと","漢字を正しく書けること","毎日宿題を出すこと","ニュースをよく見ること"], e: "「それより、文章を読むのが速くなったね」." },
+            { lead: "会社で、男の人と女の人が話しています。", lines: [["F","来月の社員旅行、どこがいいと思う？"],["M","海は夏に行ったから、今回は山がいいんじゃないかな。"],["F","でも、山は寒いし、年配の社員が疲れるって言う人もいるの。"],["M","じゃあ、温泉がある所はどう？　山の近くにも、いい温泉がたくさんあるよ。"],["F","いいね。じゃあ、それで探してみる。"]], q: "二人は、どこに行くことにしましたか。", o: ["山の近くの温泉","海の近くの温泉","山のハイキング","海でのバーベキュー"], e: "산 근처의 온천으로 결정." }
+          ]
+        },
+        { title: "問題3", cat: "listen", label: "概要理解", type: "summary",
+          inst: "問題3では、問題用紙に何も印刷されていません。この問題は、全体としてどんな内容かを聞く問題です。話の前に質問はありません。まず話を聞いてください。それから、質問と選択肢を聞いて、1から3の中から、最もよいものを一つ選んでください。",
+          ko: "문제지에는 아무것도 인쇄되어 있지 않습니다. 이야기를 듣고, 질문과 선택지를 들은 뒤 1~3 중에서 고르세요.",
+          items: [
+            { lines: [["F","みなさん、おはようございます。今日は、私が毎日続けていることについてお話しします。"],["F","それは、日記を書くことです。始めたきっかけは、三年前、友達に「日記を書くと、自分の気持ちがよくわかるよ」と言われたことでした。"],["F","最初は、毎日書くのは大変でしたが、今では、書かないと寝られないほどです。日記を読み返すと、昔の自分に会えるようで、とても楽しいです。みなさんも、ぜひ、やってみてください。"]], q: "この人は、何について話していますか。", o: ["日記を書き続けていること","友達と会うこと","寝る前の運動"], e: "주제는 '매일 일기를 쓰는 습관'." },
+            { lines: [["F","もしもし、田中です。昨日お願いした会議室の予約の件ですが、利用する人数が十人から十五人に増えたので、もう少し広い部屋に変えていただきたいんです。"],["F","また後でお電話しますが、もしお戻りになったら、お電話ください。よろしくお願いします。"]], q: "女の人は、何のために電話をしましたか。", o: ["部屋をもっと広いものに変えてもらうため","会議の日を変えるため","会議の資料を送るため"], e: "인원이 늘어 더 넓은 방으로 바꿔 달라는 용건." },
+            { lines: [["M","このご案内は、新しいスマートフォンの使い方についてです。まず、電源を入れたら、画面の指示に従って、言語を選んでください。"],["M","次に、インターネットにつなぎます。家の無線LANのパスワードを入力するのですが、パスワードは、ルーターの横に貼ってあります。"],["M","最後に、古い携帯電話から、データを移します。この作業は三十分ほどかかりますので、時間のあるときにやってください。"]], q: "この案内は、何についての話ですか。", o: ["新しい携帯電話を使い始めるときの手順","古い携帯電話の売り方","パスワードの作り方"], e: "새 스마트폰을 쓰기 시작할 때의 설정 순서 안내." }
+          ]
+        },
+        { title: "問題4", cat: "listen", label: "発話表現", type: "utter",
+          inst: "問題4では、絵を見ながら質問を聞いてください。矢印の人は何と言いますか。1から3の中から、最もよいものを一つ選んでください。",
+          ko: "상황을 보고(듣고), 이럴 때 뭐라고 말할지 1~3 중에서 고르세요.",
+          items: [
+            { sit: "友達の家で、そろそろ帰る時間になりました。友達に何と言いますか。", o: ["そろそろ失礼します。","ごめんください。","いただきます。"], e: "돌아갈 때: そろそろ失礼します. ごめんください는 방문할 때." },
+            { sit: "会社で、同僚が重い荷物を持っています。手伝いたいとき、何と言いますか。", o: ["持ちましょうか。","持ってもらえませんか。","持ってくださいませんか。"], e: "도와주겠다는 제안: 〜ましょうか." },
+            { sit: "先生に、書いたレポートを見てほしいです。何と言いますか。", o: ["レポートを見ていただけませんか。","レポートを見てやりませんか。","レポートを見てくれませんか。"], e: "윗사람에게 부탁: 〜ていただけませんか." },
+            { sit: "電車で、隣の人の足をうっかり踏んでしまいました。何と言いますか。", o: ["すみません、大丈夫ですか。","失礼なことをしました。","お先に失礼します。"], e: "사과 + 상대 상태 확인." }
+          ]
+        },
+        { title: "問題5", cat: "listen", label: "即時応答", type: "resp",
+          inst: "問題5では、問題用紙に何も印刷されていません。まず文を聞いてください。それから、それに対する返事を聞いて、1から3の中から、最もよいものを一つ選んでください。",
+          ko: "짧은 말을 듣고, 그에 대한 가장 알맞은 응답을 1~3 중에서 고르세요.",
+          items: [
+            { lines: [["M","明日の飲み会、行く？"]], o: ["うん、行くつもり。","うん、行ってきた。","うん、行かせて。"], e: "미래의 일 → 行くつもり." },
+            { lines: [["F","この荷物、どこに置けばいいですか。"]], o: ["そこの机の上にお願いします。","ありがとう、助かります。","そうですね、重いですね。"], e: "장소를 묻는 질문에는 장소로 답한다." },
+            { lines: [["M","すみません、駅までの道を教えていただけませんか。"]], o: ["ええ、いいですよ。この道をまっすぐです。","いいえ、結構です。","どういたしまして。"], e: "부탁에 대한 승낙." },
+            { lines: [["F","お先に失礼します。"]], o: ["お疲れ様でした。","いってらっしゃい。","いらっしゃいませ。"], e: "퇴근 인사에는 お疲れ様でした." },
+            { lines: [["M","その傘、素敵ですね。"]], o: ["ありがとうございます。母にもらったんです。","いいえ、素敵じゃないです。","はい、お願いします。"], e: "칭찬에는 감사 + 부가 설명." },
+            { lines: [["F","レポート、もう終わった？"]], o: ["まだ、半分ぐらいしかできてないんだ。","うん、これから始めるところだよ。","うん、すぐ終わるよ。"], e: "終わった？에는 진행 상황으로 답한다." },
+            { lines: [["F","会議、何時に始まるんでしたっけ。"]], o: ["三時からです。","三時にしました。","三時までに行きます。"], e: "시작 시각을 묻는 질문." },
+            { lines: [["M","この問題、全然わからないんだけど、教えてくれない？"]], o: ["うん、いいよ。どれ？","ううん、教えてもらうよ。","うん、わからないよ。"], e: "부탁에 대한 승낙 + 되묻기." },
+            { lines: [["F","今日は、お疲れのようですね。"]], o: ["ええ、昨日あまり寝られなくて。","ええ、疲れたいんです。","いいえ、お疲れ様でした。"], e: "상대의 걱정에 이유를 대며 수긍." }
+          ]
+        }
+      ]
+    }
+  ]
+};
+
+const FRAG_N2_LANG = [
+  { title: "問題1", part: "文字・語彙", cat: "lang", label: "漢字読み",
+    inst: "＿＿＿の言葉の読み方として最もよいものを、1・2・3・4から一つ選びなさい。",
+    ko: "밑줄 친 말의 읽는 방법으로 가장 알맞은 것을 고르세요.",
+    blocks: [{ kind: "plain", items: [
+      { q: "社長の一言が会議の流れを<u>左右</u>した。", o: ["さゆう","ざゆう","さゆ","しゃゆう"], e: "左右(さゆう) = 좌우. 「流れを左右する」는 '흐름을 좌우하다'." },
+      { q: "彼は長年、新薬の開発に<u>携わって</u>きた。", o: ["たずさわって","かかわって","あずかって","はさまって"], e: "携わる(たずさわる) = 종사하다·관여하다. 関わる(かかわる)와 한자가 다르다." },
+      { q: "国の<u>財政</u>が厳しくなり、増税が検討されている。", o: ["ざいせい","さいせい","ざいしょう","さいしょう"], e: "財政(ざいせい) = 재정. 탁음에 주의(再生 さいせい와 구별)." },
+      { q: "怒りの気持ちを<u>抑えて</u>、冷静に話し合った。", o: ["おさえて","おさめて","ひかえて","こらえて"], e: "抑える(おさえる) = 억누르다. 収める·治める(おさめる)와 구별." },
+      { q: "祖父は<u>穏やか</u>な性格で、怒ったところを見たことがない。", o: ["おだやか","おんやか","おとなやか","やわらか"], e: "穏やか(おだやか) = 온화함·평온함." }
+    ]}]
+  },
+  { title: "問題2", part: "文字・語彙", cat: "lang", label: "表記",
+    inst: "＿＿＿の言葉を漢字で書くとき、最もよいものを、1・2・3・4から一つ選びなさい。",
+    ko: "밑줄 친 말을 한자로 쓸 때 가장 알맞은 것을 고르세요.",
+    blocks: [{ kind: "plain", items: [
+      { q: "ゴールが決まると、スタジアムに大きな<u>かんせい</u>が上がった。", o: ["歓声","歓生","勧声","観声"], e: "歓声(かんせい) = 환성. 歓(기뻐하다)을 쓴다." },
+      { q: "<u>おさない</u>頃の記憶は、ほとんど残っていない。", o: ["幼い","幻い","幽い","約い"], e: "幼い(おさない) = 어리다. 幼(ようじ)와 같은 한자." },
+      { q: "地域の発展に大きく<u>こうけん</u>した人を表彰する。", o: ["貢献","項献","貫献","功献"], e: "貢献(こうけん) = 공헌. 貢(みつぐ)를 쓴다." },
+      { q: "先生は、生徒を正しい方向へ<u>みちびく</u>のが仕事だ。", o: ["導く","道く","遵く","率く"], e: "導く(みちびく) = 이끌다·인도하다." },
+      { q: "この工場では、製品の<u>ひんしつ</u>を厳しく管理している。", o: ["品質","品貿","吊質","晶質"], e: "品質(ひんしつ) = 품질. 品(물건)·質(바탕)." }
+    ]}]
+  },
+  { title: "問題3", part: "文字・語彙", cat: "lang", label: "語形成",
+    inst: "次の文の（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。",
+    ko: "문장의 괄호에 들어갈 접두사·접미사로 가장 알맞은 것을 고르세요.",
+    blocks: [{ kind: "plain", items: [
+      { q: "最近は（　　）正規雇用で働く人が増えている。", o: ["非","未","不","無"], e: "非正規(ひせいき) = 비정규. 「非」는 '~이 아닌'을 나타내는 접두사." },
+      { q: "この地域には、まだ（　　）解決の問題が数多く残されている。", o: ["未","非","無","不"], e: "未解決(みかいけつ) = 미해결. 「未」는 '아직 ~하지 않은'." },
+      { q: "彼は全国大会で、惜しくも（　　）優勝に終わった。", o: ["準","副","次","半"], e: "準優勝(じゅんゆうしょう) = 준우승. 「準」은 '그 다음'의 뜻." },
+      { q: "見逃した番組が、来週（　　）放送されることになった。", o: ["再","重","復","逆"], e: "再放送(さいほうそう) = 재방송. 「再」는 '다시'." },
+      { q: "この車は、事故が起きても乗っている人を守る安全（　　）が高い。", o: ["性","的","化","風"], e: "安全性(あんぜんせい) = 안전성. 「〜性」은 성질·정도를 나타내는 접미사." }
+    ]}]
+  },
+  { title: "問題4", part: "文字・語彙", cat: "lang", label: "文脈規定",
+    inst: "（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。",
+    ko: "괄호에 들어갈 말로 가장 알맞은 것을 고르세요.",
+    blocks: [{ kind: "plain", items: [
+      { q: "彼の発言は、これまでの説明と（　　）している。", o: ["矛盾","衝突","反対","対立"], e: "矛盾する = 모순되다. 衝突·対立은 사람·의견 사이의 부딪침에 쓴다." },
+      { q: "田中さんは（　　）な性格で、小さな失敗はまったく気にしない。", o: ["おおらか","強引","窮屈","無邪気"], e: "おおらか = 대범하고 너그러움. 작은 일에 신경 쓰지 않는 성격." },
+      { q: "会議の資料は、出席者全員に（　　）しておいてください。", o: ["配布","配達","配置","分配"], e: "資料を配布する = 자료를 배포하다. 配達는 물건을 집으로, 分配는 몫을 나눌 때." },
+      { q: "長年の研究がついに（　　）、新しい薬が完成した。", o: ["実り","叶い","満ち","果たし"], e: "研究が実る(みのる) = 연구가 결실을 맺다. 叶う는 꿈·소원에 쓴다." },
+      { q: "お客様からの問い合わせには、（　　）対応するよう心がけている。", o: ["迅速に","急速に","高速に","加速に"], e: "迅速に対応する = 신속하게 대응하다. 急速に는 변화의 속도에 쓴다." },
+      { q: "彼は人の話を（　　）聞かないで、すぐに反論してくる。", o: ["ろくに","たしかに","やたらに","ひそかに"], e: "ろくに〜ない = 제대로 ~하지 않다(부정과 호응)." },
+      { q: "この店は、客の（　　）に応えて、メニューの種類を増やした。", o: ["ニーズ","ペース","ルール","マナー"], e: "ニーズに応える = 요구에 부응하다. needs(요구·수요)." }
+    ]}]
+  },
+  { title: "問題5", part: "文字・語彙", cat: "lang", label: "言い換え類義",
+    inst: "＿＿＿の言葉に意味が最も近いものを、1・2・3・4から一つ選びなさい。",
+    ko: "밑줄 친 말과 의미가 가장 가까운 것을 고르세요.",
+    blocks: [{ kind: "plain", items: [
+      { q: "彼は面接の間、<u>しきりに</u>時計を気にしていた。", o: ["何度も繰り返し","急に","偶然","静かに"], e: "しきりに = 자꾸·연거푸(되풀이해서)." },
+      { q: "疲れたので、<u>ひとまず</u>今日の作業は終わりにしよう。", o: ["とりあえず","ようやく","いずれ","せめて"], e: "ひとまず = 일단·우선 = とりあえず." },
+      { q: "新入社員の佐藤さんは、<u>てきぱき</u>と仕事を片づけていく。", o: ["手際よく素早く","ていねいにゆっくり","いやいやながら","一人で黙って"], e: "てきぱき = 척척·능숙하고 재빠르게." },
+      { q: "この報告書は、<u>ざっと</u>目を通しておいてください。", o: ["大まかに","細かく","何度も","急いで書いて"], e: "ざっと = 대충·대략(자세히 보지 않고 대강)." },
+      { q: "彼の返事は<u>あいまい</u>で、よくわからなかった。", o: ["はっきりしない","とても短い","冷たい","うれしそうな"], e: "あいまい = 애매함·분명하지 않음." }
+    ]}]
+  },
+  { title: "問題6", part: "文字・語彙", cat: "lang", label: "用法",
+    inst: "次の言葉の使い方として最もよいものを、1・2・3・4から一つ選びなさい。",
+    ko: "다음 말의 사용법으로 가장 알맞은 것을 고르세요.",
+    blocks: [{ kind: "plain", word: true, items: [
+      { q: "見込み", o: ["この工事は、来月中に終わる見込みだ。","彼の見込みを借りて、宿題を終えた。","このケーキは見込みが甘くて、食べやすい。","友達に見込みを手紙で送った。"], e: "見込み = 전망·예상. 「〜見込みだ」는 '~할 전망이다'." },
+      { q: "控える", o: ["医者に言われて、塩分の多い食事を控えている。","電車の中で、大声で席を控えた。","先生の前で、かばんを控えた。","彼は毎日、駅で友達を控えている。"], e: "控える = 삼가다·자제하다. 「食事を控える」「外出を控える」 등." },
+      { q: "著しい", o: ["この十年で、町の人口は著しく増えた。","彼は著しい人で、みんなに好かれている。","駅まで著しく走って行った。","昨日は著しく寝てしまった。"], e: "著しい(いちじるしい) = 현저하다. 변화·차이의 정도가 뚜렷할 때 쓴다." },
+      { q: "あいにく", o: ["あいにく、その日は先約があって行けません。","あいにく、宝くじが当たって大喜びした。","あいにく今日は天気がよくて気持ちがいい。","あいにく彼は親切な人だ。"], e: "あいにく = 공교롭게도(바라지 않던 상황). 좋은 일에는 쓰지 않는다." },
+      { q: "めったに", o: ["彼はめったに怒らない人だ。","めったに明日は雨が降るでしょう。","この店は、昼はめったに混んでいる。","めったに宿題を済ませた。"], e: "めったに〜ない = 좀처럼 ~않다. 반드시 부정형과 함께 쓴다." }
+    ]}]
+  },
+  { title: "問題7", part: "文法", cat: "lang", label: "文法形式の判断",
+    inst: "次の文の（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。",
+    ko: "문장의 괄호에 들어갈 말로 가장 알맞은 것을 고르세요.",
+    blocks: [{ kind: "plain", items: [
+      { q: "新しい店を開く（　　）、まず資金を集めなければならない。", o: ["にあたって","につれて","にわたって","に対して"], e: "〜にあたって = ~을 하는 시점에·~에 즈음하여." },
+      { q: "その悲しい話を聞いて、泣か（　　）いられなかった。", o: ["ずには","ないには","なくては","ぬだけは"], e: "〜ずにはいられない = ~하지 않고는 견딜 수 없다." },
+      { q: "無理をすると、体を壊し（　　）よ。", o: ["かねない","かねる","かけない","ようがない"], e: "〜かねない = ~할지도 모른다(좋지 않은 가능성). かねる는 '~하기 어렵다'." },
+      { q: "彼は医者（　　）、自分の健康にはまったく無関心だ。", o: ["でありながら","であるとおり","であるうちに","であるついでに"], e: "〜ながら = ~이면서도(역접). 의사이면서 건강에 무관심." },
+      { q: "この映画は、実際にあった事件（　　）作られた。", o: ["をもとに","にかけて","に加えて","に伴って"], e: "〜をもとに = ~을 바탕으로." },
+      { q: "あのおしゃべりな人に話したら（　　）、すぐに町中に広まるよ。", o: ["最後","最中","以来","以上"], e: "〜たら最後 = 일단 ~하면 끝(반드시 나쁜 결과)." },
+      { q: "彼女は「勉強は嫌いだ」と言う（　　）、毎日図書館に通っている。", o: ["ものの","ことに","ように","ばかりに"], e: "〜ものの = ~이긴 하지만(역접)." },
+      { q: "努力（　　）、成功はあり得ない。", o: ["なくして","ないで","なくて","もなく"], e: "〜なくして(は)〜ない = ~없이는 ~없다." },
+      { q: "先生、よろしければ、そのかばんは私が（　　）。", o: ["お持ちします","お持ちになります","お持ちくださいます","持たれます"], e: "자신의 행위 → 겸양 표현 「お+동사+する」." },
+      { q: "昨日は出かけた先で雨に（　　）、散々だった。", o: ["降られて","降らせて","降らされて","降らせられて"], e: "피해 수동(자동사 수동): 비를 맞아 곤란한 상황 = 雨に降られる." },
+      { q: "連休初日（　　）、駅は大勢の人でにぎわっていた。", o: ["とあって","というより","ばかりか","はともかく"], e: "〜とあって = ~라서(특별한 상황이므로 당연히)." },
+      { q: "私は肉が嫌いな（　　）ではないが、あまり食べない。", o: ["わけ","はず","もの","こと"], e: "〜わけではない = (그렇다고) ~인 것은 아니다(부분 부정)." }
+    ]}]
+  },
+  { title: "問題8", part: "文法", cat: "lang", label: "文の組み立て",
+    inst: "次の文の ★ に入る最もよいものを、1・2・3・4から一つ選びなさい。",
+    ko: "★ 에 들어갈 가장 알맞은 것을 고르세요. (문장을 올바른 순서로 배열했을 때 ★ 자리)",
+    blocks: [{ kind: "sort", items: [
+      { pre: "新しい制度が", words: ["開かれた","導入される","説明会が","に先立って"], order: [1,3,2,0], star: 2, post: "。", e: "新しい制度が導入されるに先立って説明会が開かれた。★＝説明会が" },
+      { pre: "この小説は", words: ["読み始めたら","読まずには","最後まで","いられない"], order: [0,2,1,3], star: 2, post: "。", e: "この小説は読み始めたら最後まで読まずにはいられない。★＝読まずには" },
+      { pre: "このまま対策を", words: ["広がりかねない","被害が","取らなければ","何も"], order: [3,2,1,0], star: 1, post: "。", e: "このまま対策を何も取らなければ被害が広がりかねない。★＝取らなければ" },
+      { pre: "この町には", words: ["をはじめ","有名なお寺","多くの","観光名所がある"], order: [1,0,2,3], star: 2, post: "。", e: "この町には有名なお寺をはじめ多くの観光名所がある。★＝多くの" },
+      { pre: "彼は", words: ["会議に","高熱が","出席した","あるにもかかわらず"], order: [1,3,0,2], star: 1, post: "。", e: "彼は高熱があるにもかかわらず会議に出席した。★＝あるにもかかわらず" }
+    ]}]
+  },
+  { title: "問題9", part: "文法", cat: "lang", label: "文章の文法",
+    inst: "次の文章を読んで、文章全体の内容を考えて、［１］から［５］の中に入る最もよいものを、1・2・3・4から一つ選びなさい。",
+    ko: "글 전체의 내용을 생각하며 빈칸에 들어갈 가장 알맞은 것을 고르세요.",
+    blocks: [{ kind: "cloze",
+      text: "先日、引き出しの整理をしていたら、学生時代に友人からもらった手紙が出てきた。色あせた便箋には、将来の夢や、その頃流行していた歌のことなど、他愛のない話が丁寧な文字で綴られていた。今ではメールやメッセージですぐに連絡が取れる［１］、手紙を書く機会はめっきり減ってしまった。［２］、久しぶりに読み返してみると、封筒の字の形や便箋の選び方にまで、書いた人の人柄がにじんでいることに気づいた。メッセージは便利だが、読んだ後すぐに忘れ［３］。一方、手紙は時間がかかる［４］、その分、相手を思う気持ちが自然と深まるのではないだろうか。返事を待つ時間でさえ、手紙の楽しみの一つだったように思う。すべてを手紙に戻す［５］、たまには手間をかけることの豊かさを見直してみたい。",
+      items: [
+        { o: ["ためか","ものの","うえに","くせに"], e: "이유·원인의 추측: 연락이 쉬워진 탓인지(ためか) 편지 쓸 기회가 줄었다." },
+        { o: ["ところが","そのうえ","したがって","ちなみに"], e: "예상과 다른 사실이 이어지므로 역접의 ところが. 줄어든 편지 → 다시 읽어 보니 새로운 발견." },
+        { o: ["がちだ","っこない","ようがない","きれない"], e: "忘れがちだ = 자주 ~하기 쉽다(좋지 않은 경향)." },
+        { o: ["かわりに","くせに","うえに","せいで"], e: "〜かわりに = ~인 대신(손해와 이익의 대비). 시간이 걸리는 대신 그만큼 마음이 깊어진다." },
+        { o: ["わけではないが","わけにはいかないが","ことになるが","に違いないが"], e: "〜わけではないが = (전부) ~하는 것은 아니지만. 부분 부정으로 뒤의 소망과 이어진다." }
+      ]
+    }]
+  }
+];
+
+const FRAG_N2_READ = [
+  { title: "問題10", part: "読解", cat: "read", label: "内容理解(短文)",
+    inst: "次の(1)から(5)の文章を読んで、質問に答えなさい。答えは、1・2・3・4から最もよいものを一つ選びなさい。",
+    ko: "짧은 글(5편)을 읽고 질문에 답하세요.",
+    blocks: [
+      { kind: "passage", label: "(1)", text: "件名：在宅勤務制度の運用変更について\n\n社員各位\n\n十月一日より、在宅勤務の運用を一部変更します。これまでは、在宅勤務を希望する場合、前日までに上司の許可を得る必要がありましたが、今後は、週に二日までであれば、事前の許可は不要とし、システム上で申請するだけでよいことにします。ただし、週に三日以上在宅勤務をしたい場合や、顧客との対面の打ち合わせがある日は、従来どおり上司の許可が必要です。なお、チームの連絡が滞らないよう、在宅勤務の日は、午前九時までに、チームの予定表に勤務場所を入力してください。\n\n人事部",
+        items: [{ q: "この通知の内容と合っているものはどれか。", o: ["週に二日までの在宅勤務なら、システムで申請すれば上司の許可は要らない。","在宅勤務は、回数に関係なく、システムで申請するだけでよくなった。","顧客との打ち合わせがある日でも、週に二日までなら許可は要らない。","勤務場所は、在宅勤務の前日までに予定表に入力しなければならない。"], e: "「週に二日までであれば、事前の許可は不要」. 3일 이상이나 대면 미팅이 있는 날은 종래대로 허가 필요, 입력은 당일 오전 9시까지." }] },
+      { kind: "passage", label: "(2)", text: "「忙しい」という言葉を口にしないと決めて、三か月になる。きっかけは、同僚に「忙しそうだから声をかけにくい」と言われたことだった。確かに、私は何かを頼まれるたびに、「今ちょっと忙しくて」と答えるのが癖になっていた。ところが、その言葉をやめてみると、あることに気づいた。「忙しい」と言えない代わりに、「午後三時まで手が離せません」のように具体的に伝えるようになり、相手も私も、いつ何をすればいいかがはっきりするのだ。「忙しい」は便利な言葉だが、実は、状況を整理して考えることを避けるための言い訳になっていたのではないかと思う。",
+        items: [{ q: "筆者は、「忙しい」という言葉についてどう考えているか。", o: ["便利だが、具体的に考えて伝えることを避ける言い訳になりやすい。","相手に気を使わせないために、積極的に使ったほうがよい。","仕事が多いことを周りに分かってもらうために、必要な言葉だ。","同僚との関係をよくするために、欠かせない言葉だ。"], e: "마지막 문장: 「考えることを避けるための言い訳になっていた」. 구체적으로 전달하게 되면서 깨달음." }] },
+      { kind: "passage", label: "(3)", text: "日本の伝統的な家には、縁側と呼ばれる空間がある。縁側は、家の内と外の間にあり、部屋でも庭でもない、どちらともいえない場所だ。客が来たとき、玄関からではなく縁側に腰かけて話をすることもあれば、家族が日なたでお茶を飲むこともある。このように、縁側は<u>内と外をゆるやかにつなぐ</u>役割を果たしてきた。近年、マンションなどでは見られなくなったが、地域の人が気軽に集まれる「縁側のような場」を作ろうという取り組みが、各地で始まっている。",
+        items: [{ q: "「内と外をゆるやかにつなぐ」とあるが、どういう意味か。", o: ["家の中の人と外の人が、気軽に関わりを持てるようにするという意味。","家の内部と庭を、壁でしっかり分けるという意味。","家族以外の人は、家の中に入れないようにするという意味。","部屋と庭を、同じ広さにそろえるという意味。"], e: "縁側은 안도 밖도 아닌 중간 공간으로, 손님과 가족이 편하게 어울리는 곳. 「ゆるやかに」=부담 없이." }] },
+      { kind: "passage", label: "(4)", text: "【お知らせ】資源ごみの回収日の変更について\n\n来月から、町内の資源ごみの回収日が、第二・第四水曜日から、毎週木曜日に変わります。これまで、回収が月に二回だったため、ごみ置き場に大量のごみがたまり、カラスに荒らされるなどの苦情が相次いでいました。回収を毎週にすることで、一度に出される量が減り、置き場を清潔に保てると考えています。なお、回収は午前八時までに出された分のみ行います。時間に遅れて出されたものは、翌週まで引き取れませんので、ご注意ください。\n\n町内会環境係",
+        items: [{ q: "資源ごみの回収日が変更されたのは、なぜか。", o: ["回収が月に二回しかなく、置き場にごみがたまって苦情が出ていたから。","回収を行う業者が、別の会社に変わったから。","木曜日のほうが、ほかの曜日よりごみの量が少ないから。","町内の人口が増えて、ごみ置き場が足りなくなったから。"], e: "「回収が月に二回だったため、ごみ置き場に大量のごみがたまり…苦情が相次いでいました」." }] },
+      { kind: "passage", label: "(5)", text: "最近、若い世代の間で、地元の方言をあえて使う人が増えている。以前は、方言は「田舎くさい」と思われがちで、都会に出ると、標準語に直そうとする人が多かった。しかし、SNSで方言が話題になったり、方言を使った商品が人気を集めたりしたことで、<u>そのような考え方</u>は薄れつつある。方言には、その土地の人の気持ちや暮らしが表れており、標準語では言い表せない温かさがある。方言は、恥ずかしいものではなく、地域の大切な文化の一つなのである。",
+        items: [{ q: "「そのような考え方」とは、どのような考え方か。", o: ["方言は田舎くさいので、使わないほうがよいという考え方。","方言は、地域の大切な文化だという考え方。","方言を使った商品は、売れないという考え方。","都会に出たら、地元の人と話すべきではないという考え方。"], e: "지시어 そのような는 앞 문장의 「方言は『田舎くさい』と思われがち」를 가리킨다. 옵션 2는 필자의 현재 생각이라 오답." }] }
+    ]
+  },
+  { title: "問題11", part: "読解", cat: "read", label: "内容理解(中文)",
+    inst: "次の(1)から(3)の文章を読んで、質問に答えなさい。答えは、1・2・3・4から最もよいものを一つ選びなさい。",
+    ko: "중간 길이의 글(3편)을 읽고 질문에 답하세요.",
+    blocks: [
+      { kind: "passage", label: "(1)", text: "祖父が亡くなったとき、形見として一本の万年筆をもらった。古い国産のもので、軸の塗装ははげ、ペン先もすっかり曲がっていた。とても使えまいと思い、引き出しの奥にしまっておいた。\n　数年後、ふと思い立って、その万年筆を修理に出してみた。職人さんは、ペン先を一目見るなり、「これは、長年同じ人が使い続けてきた書き癖がついていますね」と言った。万年筆は、使う人の筆圧や角度に合わせて、ペン先が少しずつ削れていくのだという。<u>新品にはない味わい</u>とは、そういうことなのだそうだ。\n　戻ってきた万年筆で、私は日記を書いてみた。ところが、字がうまく書けない。祖父の癖に合わせて形づくられたペン先は、私の手になじまないのだ。それでも、何日か使ううちに、インクの流れが少しずつ変わってきたような気がする。私の癖が、祖父の癖の上に重なっていくのかもしれない。そう思うと、書くことが楽しみになってきた。\n　便利で新しい物は次々に出てくるが、持ち主と一緒に変わっていく道具には、また別の価値がある。この万年筆は、これからも私の手元で、静かに変わり続けていくだろう。",
+        items: [
+          { q: "筆者が、万年筆を引き出しの奥にしまっておいたのはなぜか。", o: ["傷んでいて、もう使えないだろうと思ったから。","祖父のことを思い出すのが、つらかったから。","もっとよい万年筆を、自分で買ったから。","職人に、修理はできないと断られたから。"], e: "「ペン先もすっかり曲がっていた。とても使えまいと思い」. 使えまい=사용할 수 없을 것이다." },
+          { q: "「新品にはない味わい」とあるが、どういうことか。", o: ["長年使われて、ペン先が持ち主の書き癖に合わせて変化していること。","古くて数が少ないので、高い値段で売れること。","塗装がはげていて、見た目が個性的であること。","職人が丁寧に修理して、使いやすくなっていること。"], e: "바로 앞: 「使う人の筆圧や角度に合わせて、ペン先が少しずつ削れていく」. そういうこと=그것." },
+          { q: "この文章で、筆者が最も言いたいことは何か。", o: ["持ち主とともに変化していく道具には、新しい物とは別の価値がある。","新しい物より古い物のほうが、いつも書きやすい。","形見の道具は、持ち主が変わらないよう大切にしまっておくべきだ。","万年筆は、職人に直してもらわなければ使えない。"], e: "마지막 단락: 「持ち主と一緒に変わっていく道具には、また別の価値がある」." }
+        ] },
+      { kind: "passage", label: "(2)", text: "「タイパ」、つまり時間あたりの満足度を重視する人が増えている。映画を倍速で見たり、本の要約だけを読んだりするのは、その一例だ。限られた時間で多くの情報に触れたいという気持ちは、理解できる。実際、見たいものがあふれる今の時代に、すべてを丁寧に味わうのは現実的ではない。\n　しかし、気になるのは、「無駄を省く」こと自体が目的になってしまうことだ。物語の中の何でもない会話や、風景だけが映る長い場面は、筋の理解には必要ないかもしれない。だが、そうした部分にこそ、作り手の意図や登場人物の心の動きが隠れていることが多い。それを削ってしまえば、筋は知ることができても、作品を<u>味わった</u>ことにはならないのではないか。\n　もちろん、倍速で見ることがすべて悪いと言うつもりはない。大切なのは、（　　）ことだと思う。この作品は急がず見る、これは速く確認するだけで十分、というように、自分で選ぶのである。効率を求める姿勢そのものではなく、何も考えずに効率だけに流されることが、私たちから大切なものを奪うのだ。",
+        items: [
+          { q: "筆者は、タイパを重視する人が増えた理由を、どう考えているか。", o: ["見たいものが多すぎて、すべてをじっくり味わうことが難しくなったから。","映画や本の値段が、以前より高くなったから。","作り手が、短い作品ばかり作るようになったから。","仕事が忙しく、趣味の時間がなくなったから。"], e: "첫 단락 마지막: 「見たいものがあふれる今の時代に、すべてを丁寧に味わうのは現実的ではない」." },
+          { q: "「味わった」ことにはならないのではないかとあるが、それはなぜか。", o: ["何でもない場面に隠れた、作り手の意図や心の動きを削ってしまうから。","倍速で見ると、筋が全く理解できなくなるから。","要約には、事実と違うことが書かれていることが多いから。","倍速では、音声が聞き取れなくなるから。"], e: "「そうした部分にこそ、作り手の意図や登場人物の心の動きが隠れていることが多い。それを削ってしまえば」. 筋は知ることができる(옵션 2 오답)." },
+          { q: "（　　）に入るものはどれか。", o: ["作品によって、見る速さや見方を、自分で使い分ける","すべての作品を、できるだけ倍速で見る","倍速で見ることを、一切やめる","作り手の意図を、先に調べてから見る"], e: "빈칸 뒤: 「この作品は急がず見る、これは速く確認するだけで十分、というように、自分で選ぶ」." }
+        ] },
+      { kind: "passage", label: "(3)", text: "駅の階段の一段一段を、ピアノの鍵盤のようにして、踏むと音が鳴るようにした「ピアノ階段」が作られたことがある。すると、多くの人が、エスカレーターではなく階段を選ぶようになったという。階段を使いなさいと命令したわけでも、罰を与えたわけでもない。ただ、使いたくなる仕掛けを加えただけで、人々の行動が変わったのである。\n　このように、人が自然と望ましい行動を選ぶよう、そっと後押しする仕掛けを、行動経済学では「ナッジ」と呼ぶ。英語で「ひじで軽くつつく」という意味の言葉である。たとえば、男子トイレの小便器に小さなハエの絵を描いたところ、汚れが大きく減ったという例がある。「きれいに使ってください」と張り紙をするよりも、狙う的を与えるほうが効果があったのだ。\n　ナッジの特徴は、選択の自由を奪わないことである。階段を使うかどうかは、あくまで本人が決める。禁止や罰金は、確かに行動を強く変えるが、反発を招くことも多い。それに対してナッジは、<u>本人が「自分で選んだ」と感じられる</u>ので、長く続きやすい。\n　ただし、ナッジは使い方を誤れば、人をだますことにもなりかねない。何を目的にした仕掛けなのかを、利用者に対して隠さないことが大切だと言われている。",
+        items: [
+          { q: "筆者は、ピアノ階段の例を何を説明するために挙げているか。", o: ["命令や罰がなくても、仕掛け次第で人の行動は変わるということ。","駅の階段は、音楽があるほうが安全だということ。","エスカレーターは、できるだけ使わないほうがよいということ。","人は、音の鳴る場所に集まりたがるということ。"], e: "「命令したわけでも、罰を与えたわけでもない。ただ、使いたくなる仕掛けを加えただけで、人々の行動が変わった」." },
+          { q: "ナッジが禁止や罰金より長く続きやすいと考えられるのは、なぜか。", o: ["自分で選んだと感じられ、反発を招きにくいから。","禁止や罰金より、行動を強く変える力があるから。","費用が、罰金よりずっと安く済むから。","利用者に、仕掛けの目的を知らせずに使えるから。"], e: "「本人が『自分で選んだ』と感じられるので、長く続きやすい」. 禁止·벌금은 반발을 부른다." },
+          { q: "ナッジについての筆者の考えに合うものはどれか。", o: ["だます手段にならないよう、目的を隠さずに使うことが大切だ。","選択の自由を奪ってでも、効果の高い仕掛けを選ぶべきだ。","張り紙のような言葉による注意は、まったく効果がない。","人が望ましい行動を選ぶようにするために、罰金を併用するべきだ。"], e: "마지막 단락: 「何を目的にした仕掛けなのかを、利用者に対して隠さないことが大切」." }
+        ] }
+    ]
+  },
+  { title: "問題12", part: "読解", cat: "read", label: "統合理解",
+    inst: "次のAとBの文章を読んで、質問に答えなさい。答えは、1・2・3・4から最もよいものを一つ選びなさい。",
+    ko: "A와 B 두 글을 읽고 질문에 답하세요.",
+    blocks: [
+      { kind: "passage", text: "A\nコンビニエンスストアの二十四時間営業は、見直すべき時期に来ていると思う。深夜は客が少なく、人件費や光熱費のほうが売り上げを上回る店も多い。しかも、深夜の勤務は、働く人の体に大きな負担をかけている。一部の店が時短営業に切り替えたところ、店主の生活に余裕が生まれ、昼間の接客の質が上がったという報告もある。便利さのために誰かが無理をする仕組みは、長くは続かない。営業時間は、店ごとの事情に合わせて決められるようにするべきだ。\n\nB\nコンビニの二十四時間営業は、社会の安心を支える大切な基盤でもある。夜勤で働く人、遅くまで勉強する学生、急に薬や日用品が必要になった人にとって、いつでも開いている店があるのは心強い。また、災害時には、深夜でも明かりがともる店が、地域の避難場所のような役割を果たすこともある。確かに、働く人の負担は軽視できない。だが、深夜は無人レジやロボットを導入するなどの工夫で、負担を減らしつつ営業を続ける道も探るべきではないか。",
+        items: [
+          { q: "AとBに共通して述べられていることは何か。", o: ["深夜に営業する店で働く人には、大きな負担がかかっていること。","深夜は客が少なく、店の利益が出にくいこと。","災害のとき、店が地域の人の助けになること。","無人レジなどの導入が必要であること。"], e: "A「働く人の体に大きな負担」, B「働く人の負担は軽視できない」. 나머지는 A 또는 B 한쪽에만 나온다." },
+          { q: "二十四時間営業について、AとBの筆者はどのような立場か。", o: ["Aは店ごとに営業時間を決められるようにすべきだと考え、Bは負担を減らす工夫をして営業を続けるべきだと考えている。","Aは全国のすべての店が深夜営業をやめるべきだと考え、Bは時短営業を認めている。","AもBも、二十四時間営業は廃止すべきだと考えている。","Aは二十四時間営業を続けるべきだと考え、Bは無人化に反対している。"], e: "A: 「営業時間は、店ごとの事情に合わせて決められるように」, B: 「負担を減らしつつ営業を続ける道も探るべき」." }
+        ] }
+    ]
+  },
+  { title: "問題13", part: "読解", cat: "read", label: "主張理解(長文)",
+    inst: "次の文章を読んで、質問に答えなさい。答えは、1・2・3・4から最もよいものを一つ選びなさい。",
+    ko: "긴 글을 읽고 질문에 답하세요.",
+    blocks: [
+      { kind: "passage", text: "近年、翻訳アプリの性能は驚くほど向上した。スマートフォンに向かって話しかければ、数秒後には外国語の音声が返ってくる。旅行先で料理のメニューを撮影すれば、説明がすぐに母国語で表示される。こうした技術を前にして、「もう外国語を勉強する必要はないのではないか」という声が聞かれるようになった。\n　確かに、情報を伝えるという目的に限れば、翻訳アプリは十分に役に立つ。道を尋ねる、ホテルの予約を変更するといった場面では、何年もかけて外国語を学ぶより、アプリに任せたほうが効率的であろう。私自身、海外から届いた長いメールは、まず翻訳機にかけて内容をつかむことが多い。（　　）、外国語を学ぶ意味は、本当に「情報の伝達」だけにあったのだろうか。\n　語学を学ぶことで得られるのは、単語や文法の知識だけではない。たとえば、日本語の「いただきます」に当たる言葉は、多くの言語には存在しない。これを機械的に「食べましょう」と訳してしまえば、食べ物や作ってくれた人への感謝という気持ちは、ほとんど伝わらない。外国語を学ぶ過程では、「なぜこの場面でこういう言い方をするのか」と考えることになる。その積み重ねによって、自分の言葉の見方がすべてではないことに気づくのである。\n　また、翻訳アプリを使いこなすためにも、一定の語学力は欠かせない。アプリの訳は、たいてい自然だが、ときに微妙な誤りを含む。あるビジネスの場では、相手の遠回しな断りの言葉「検討してみます」が、前向きな承諾の意味に訳され、話がこじれたという。<u>こうした誤り</u>に気づけるのは、相手の言語を少しでも理解している人だけである。画面に表示された訳を信じ込むだけでは、かえって誤解を広げかねない。\n　翻訳技術が進歩しても、外国語を学ぶ価値がなくなるわけではない。むしろ、機械が基本的な意思疎通を助けてくれるからこそ、人は言葉の背景にある考え方や文化を学ぶことに、時間を使えるようになったのではないか。翻訳アプリは、学習の代わりではなく、学ぶ人の世界を広げるための道具として使うべきだと、私は考える。",
+        items: [
+          { q: "（　　）に入る言葉はどれか。", o: ["しかし","したがって","たとえば","そのうえ"], e: "앞은 번역앱의 유용함(긍정), 뒤는 의문을 제기 → 역접 「しかし」." },
+          { q: "「こうした誤り」とは、どのような誤りか。", o: ["翻訳アプリが、遠回しな表現を、本来とは違う意味に訳してしまうこと。","利用者が、翻訳アプリの使い方を間違えてしまうこと。","ビジネスの場で、相手の言語をまったく話せないこと。","翻訳アプリが、音声をうまく聞き取れないこと。"], e: "바로 앞 예: 「検討してみます」(완곡한 거절)가 긍정적인 승낙으로 번역된 것." },
+          { q: "翻訳アプリと外国語学習について、筆者の考えに合うものはどれか。", o: ["翻訳アプリは学習の代わりではなく、学ぶ人の世界を広げる道具として使うべきだ。","翻訳アプリが進歩したので、外国語学習は趣味として楽しむだけでよい。","翻訳アプリは誤りが多いので、仕事では使わないほうがよい。","外国語を学べば、翻訳アプリがなくても、あらゆる誤解を避けられる。"], e: "마지막 단락: 「学習の代わりではなく、学ぶ人の世界を広げるための道具として使うべき」." }
+        ] }
+    ]
+  },
+  { title: "問題14", part: "読解", cat: "read", label: "情報検索",
+    inst: "右のページは、市民会館の貸し会議室の案内である。下の質問に答えなさい。答えは、1・2・3・4から最もよいものを一つ選びなさい。",
+    ko: "시민회관 회의실 대여 안내를 보고 질문에 답하세요.",
+    blocks: [
+      { kind: "info",
+        html: "<div class='info'><div class='info-t'>あおば市民会館　貸し会議室のご案内</div><table><tr><th>部屋</th><th>定員</th><th>1時間あたりの料金（市内在住・在勤の方）</th><th>1時間あたりの料金（市外の方）</th></tr><tr><td>第一会議室</td><td>30人</td><td>1,200円</td><td>1,800円</td></tr><tr><td>第二会議室</td><td>12人</td><td>600円</td><td>900円</td></tr><tr><td>和室</td><td>10人</td><td>500円</td><td>750円</td></tr></table><ul><li>利用できる時間は、午前9時から午後9時まで。料金は1時間単位で計算します。</li><li>午後6時以降の利用は、1時間につき300円が加算されます。</li><li>参加費を集める催しなど、営利を目的とする場合は、部屋の料金（夜間の加算を含む）が2倍になります。</li><li>プロジェクターの貸し出しは、1回500円です。ただし、第一会議室は無料です。和室では使えません。</li></ul></div>",
+        items: [
+          { q: "市内に住む山田さんは、地域の仲間八人で勉強会を開く。参加費は集めない。午後六時から九時まで、プロジェクターを使いたい。最も安く借りられる部屋の場合、料金は全部でいくらか。", o: ["3,200円","2,700円","2,400円","4,500円"], e: "和室은 프로젝터 불가. 제2회의실: (600+300)×3시간=2,700 + 프로젝터 500 = 3,200엔. 제1회의실은 (1,200+300)×3=4,500." },
+          { q: "市外に住み、市内の会社に勤める中村さんは、参加費を一人千円集めるセミナーを、午後一時から三時まで、第一会議室で開く。プロジェクターも使う。料金は全部でいくらか。", o: ["4,800円","2,400円","3,600円","7,200円"], e: "시내 근무=시내 요금 1,200×2시간=2,400, 영리 목적이라 2배=4,800. 프로젝터는 제1회의실 무료." }
+        ] }
+    ]
+  }
+];
+
+const FRAG_N2_LISTEN = [
+  { title: "問題1", cat: "listen", label: "課題理解", type: "task",
+    inst: "問題1では、まず質問を聞いてください。それから話を聞いて、問題用紙の1から4の中から、最もよいものを一つ選んでください。",
+    ko: "먼저 질문을 듣고, 대화를 들은 뒤 문제지의 1~4 중에서 가장 알맞은 것을 고르세요.",
+    items: [
+      { lead: "会社で、女の人と男の人が、展示会の準備について話しています。", lines: [
+        ["F","木村君、来週の展示会の準備、進んでる？"],
+        ["M","はい。パンフレットは印刷会社に頼んで、金曜日に届く予定です。"],
+        ["F","そう。じゃ、サンプルの発送は？　昨日までに終わらせるって言ってたっけ。"],
+        ["M","あ、それが、まだ箱が足りなくて、注文してなかったんです。"],
+        ["F","えっ、じゃ、それが先だね。箱は総務に在庫があるはずだから、まず聞いてみて。なければ注文して。"],
+        ["M","わかりました。ついでにパンフレットの部数も増やしてもらえるよう、印刷会社に電話しておきます。"],
+        ["F","それは、課長に確認してからのほうがいいよ。予算があるから。"],
+        ["M","そうですね。じゃ、まず総務に箱のことを聞きに行ってきます。"]],
+        q: "男の人は、このあとまず何をしますか。",
+        o: ["総務に箱があるかどうか聞く","箱を注文する","印刷会社に電話する","課長に部数を確認する"],
+        e: "箱は「まず総務に聞いてみて、なければ注文」の順。部数の件は課長に確認してからなので後回し。" },
+      { lead: "大学で、女の学生と先生が、発表用のスライドについて話しています。", lines: [
+        ["M","発表のスライド、見たよ。内容はよくまとまってるけど、グラフが小さくて、後ろの席からは見えないだろうね。"],
+        ["F","やっぱりそうですか。じゃ、大きくします。"],
+        ["M","それと、文字も多すぎる。でも、そっちは話すときに補えば大丈夫だから、そのままでいいよ。"],
+        ["F","わかりました。あの、最後のまとめのページも、ちょっと不安で……。"],
+        ["M","ああ、それは今のままで十分。それより、参考文献のリストが抜けてるから、忘れずに入れておいて。"],
+        ["F","あっ、すみません、入れます。グラフは、全部ですか。"],
+        ["M","いや、二番目のだけで大丈夫。"]],
+        q: "女の学生は、スライドについて、何をしなければなりませんか。",
+        o: ["二番目のグラフを大きくして、参考文献を入れる","全部のグラフを大きくして、文字を減らす","文字を減らして、まとめを書き直す","二番目のグラフを大きくして、まとめを書き直す"],
+        e: "直すのは「二番目のグラフ」と「参考文献の追加」。文字量とまとめは「そのままでいい／今のままで十分」。" },
+      { lead: "区役所で、男の人と窓口の女の人が話しています。", lines: [
+        ["M","すみません、先月引っ越してきたので、転入届を出したいんですが。"],
+        ["F","はい、こちらの二番窓口です。マイナンバーカードはお持ちですか。"],
+        ["M","はい、持ってきました。"],
+        ["F","ありがとうございます。では、先に入口で番号札を取って、お待ちの間に、この用紙にご記入ください。"],
+        ["M","わかりました。あ、国民健康保険の手続きも、ここでできますか。"],
+        ["F","同じ階の四番窓口です。"],
+        ["M","会社の保険に入っているので、それは大丈夫です。"],
+        ["F","そうですか。お子さんの医療証は、いかがですか。"],
+        ["M","それは、妻が昨日来てすませたはずです。"],
+        ["F","承知しました。それでは、転入届だけですね。"]],
+        q: "男の人は、このあと、まず何をしますか。",
+        o: ["入口で番号札を取る","用紙に記入する","四番窓口に行く","マイナンバーカードを出す"],
+        e: "「先に番号札を取って、待つ間に記入」。保険と医療証の手続きは不要。" },
+      { lead: "家で、女の人と男の人が、掃除について話しています。", lines: [
+        ["F","明日、友達が来るから、掃除しなきゃ。"],
+        ["M","俺、手伝おうか。"],
+        ["F","ありがとう。じゃ、リビングの掃除機をお願い。私は台所とお風呂をやるから。"],
+        ["M","了解。あ、でも、掃除機の前に、洗濯物を取り込んだほうがよくない？　ほこりが付いちゃうよ。"],
+        ["F","あ、そうだね。それは私がやっておく。でも、掃除機は、洗濯物をしまってからにしてほしいな。"],
+        ["M","じゃ、たたむのも手伝うよ。その後に掃除機ね。"],
+        ["F","助かる。あ、そうだ、その前にゴミ出しお願い。今日、燃えるゴミの日だった。"],
+        ["M","やべ、まだ間に合うかな。行ってくる。"]],
+        q: "男の人は、まず何をしますか。",
+        o: ["ゴミを出す","洗濯物を取り込む","洗濯物をたたむ","掃除機をかける"],
+        e: "取り込みは女の人の担当。男の人は「その前にゴミ出し」を頼まれて、まず出しに行く。" },
+      { lead: "会社で、女の上司と男の人が、出張の手配について話しています。", lines: [
+        ["F","来週の大阪出張だけど、新幹線の切符は取った？"],
+        ["M","はい、朝九時のを押さえました。ホテルは駅前に予約済みです。"],
+        ["F","あ、ごめん、先方から連絡があって、会議が午後一時からに変更になったの。"],
+        ["M","じゃ、九時だと早すぎますね。十一時台に変更します。"],
+        ["F","ううん、それだと昼ご飯の時間が心配だから、十時台のにして。"],
+        ["M","わかりました。ホテルのほうは、そのままで大丈夫ですよね。"],
+        ["F","会議が長引いたら泊まることになるかもしれないから、一泊を二泊に……あ、いや、それはまだ決めなくていいわ。あとで確認する。"],
+        ["M","では、切符の変更だけですね。ネットでできるので、今やります。"]],
+        q: "男の人は、このあとまず何をしますか。",
+        o: ["新幹線の切符を十時台に変更する","新幹線の切符を十一時台に変更する","ホテルを二泊に変更する","先方に会議の時間を確認する"],
+        e: "十一時台は上司が却下して十時台に。ホテルの二泊は保留。" }
+    ]
+  },
+  { title: "問題2", cat: "listen", label: "ポイント理解", type: "point",
+    inst: "問題2では、まず質問を聞いてください。そのあと、問題用紙の選択肢を読んでください。読む時間があります。それから話を聞いて、問題用紙の1から4の中から、最もよいものを一つ選んでください。",
+    ko: "먼저 질문을 듣고, 선택지를 읽은 뒤(읽을 시간이 있음), 대화를 듣고 문제지의 1~4 중에서 가장 알맞은 것을 고르세요.",
+    items: [
+      { lead: "会社で、女の先輩と男の人が話しています。", lines: [
+        ["F","佐藤君、今日は珍しく遅かったね。電車、遅れてた？"],
+        ["M","いえ、電車は問題なかったんです。実は、家を出ようとしたら、鍵が見つからなくて。"],
+        ["F","鍵？　前の晩にかばんに入れたんじゃなかったの？"],
+        ["M","そう思ってたんですけど、コートのポケットに入れたままで。結局、十五分も探しちゃいました。"]],
+        q: "男の人が遅れたのは、どうしてですか。",
+        o: ["鍵がどこにあるかわからなくなったから","電車が遅れたから","家に鍵を忘れてきたから","コートを探していたから"],
+        e: "電車は問題なし。鍵の置き場所を忘れて探していた。鍵は結局コートのポケットにあった。" },
+      { lead: "洋服店で、女の客と男の店員が話しています。", lines: [
+        ["F","すみません、このセーターは、いくらですか。"],
+        ["M","定価は八千円ですが、今は二割引きで、六千四百円です。"],
+        ["F","へえ。会員カードを持ってるんですが、それでさらに安くなりますか。"],
+        ["M","申し訳ありません、セール品は会員割引の対象外でして。ただ、千円以上お買い上げの方には、次回お使いいただける五百円分のクーポンをお渡ししています。"],
+        ["F","そうですか。じゃ、これにします。"]],
+        q: "女の人は、セーターをいくら払って買いますか。",
+        o: ["六千四百円","八千円","五千九百円","七千五百円"],
+        e: "8000円の二割引で6400円。会員割引は対象外で、クーポンは次回用なので今回は引かれない。" },
+      { lead: "学校で、女の先生と男の先生が、遠足について話しています。", lines: [
+        ["F","来週の遠足、バスの出発が八時半でしたよね。"],
+        ["M","ええ、そのつもりでしたが、バス会社から連絡があって、道路工事の関係で、三十分早めてほしいと。"],
+        ["F","じゃあ、出発が八時ですか。集合はその十五分前ってことで、保護者に連絡しましょうか。"],
+        ["M","いえ、子どもたちの点呼もあるので、集合は出発の三十分前にしましょう。"]],
+        q: "遠足の集合時間は、何時になりましたか。",
+        o: ["七時半","七時四十五分","八時","八時十五分"],
+        e: "出発が8時半→8時に変更。集合は出発の30分前なので7時30分。" },
+      { lead: "女の人と男の人が、ジムについて話しています。", lines: [
+        ["F","田中さん、ジム、辞めたんだって？"],
+        ["M","うん。通うのが面倒になったとか、お金がもったいないとかじゃなくてね。"],
+        ["F","え、じゃあ何？"],
+        ["M","先月、うちの近くに市のプールができたんだ。そっちのほうが安いし、もともと泳ぐのが好きだから、そっちに行くことにしたの。"],
+        ["F","ジムにもプールあったよね？"],
+        ["M","あるけど、いつも混んでて、ほとんど泳げなかったんだよね。"]],
+        q: "男の人は、どうしてジムを辞めたのですか。",
+        o: ["近くに安く泳げる所ができたから","通うのが面倒になったから","ジムの料金が高くなったから","ジムのプールが小さいから"],
+        e: "面倒・お金の問題は否定。近所に安い市営プールができたのが理由。" },
+      { lead: "会社で、男の人と女の人が、懇親会の会場について話しています。", lines: [
+        ["M","懇親会の会場、駅前の居酒屋にするんだっけ？"],
+        ["F","最初はそのつもりだったんですが、人数が三十人を超えそうなので、入れるお店が少なくて。"],
+        ["M","じゃ、会議室でケータリングにする？　それなら安上がりだし。"],
+        ["F","私もそれを考えたんですが、人数が直前まで変わりそうで、料理の量が読みにくいんですよね。"],
+        ["M","なるほど。"],
+        ["F","それで、ホテルのレストランに問い合わせたら、貸し切りで、人数が増えても対応してくれるそうなんです。値段は少し高めですけど。"],
+        ["M","予算内ならいいんじゃない？"]],
+        q: "女の人がホテルのレストランにしようと考えているのは、どうしてですか。",
+        o: ["人数が増えても対応してもらえるから","一番値段が安いから","駅から近いから","会議室より料理を選びやすいから"],
+        e: "居酒屋は人数が多すぎ、ケータリングは量が読みにくい。ホテルは人数増にも対応可能。値段は高め。" },
+      { lead: "図書館で、男の人と女の職員が話しています。", lines: [
+        ["M","この本、もう少し借りたいんですが。"],
+        ["F","延長ですね。予約が入っていないので、大丈夫です。二週間でよろしいですか。"],
+        ["M","あ、できれば一か月お願いしたいんですが。"],
+        ["F","延長は一回、最長二週間までなんです。"],
+        ["M","そうですか。じゃ、二週間で……あ、でも、二週間後は出張で来られないんだった。一週間にしておきます。それなら来られるので。"],
+        ["F","かしこまりました。"]],
+        q: "男の人は、本をどのくらい延長しましたか。",
+        o: ["一週間","二週間","一か月","三日"],
+        e: "一か月は不可、二週間と言いかけて、出張の都合で一週間に変更（言い換え）。" }
+    ]
+  },
+  { title: "問題3", cat: "listen", label: "概要理解", type: "summary",
+    inst: "問題3では、問題用紙に何も印刷されていません。この問題は、全体としてどんな内容かを聞く問題です。話の前に質問はありません。まず話を聞いてください。それから、質問と選択肢を聞いて、1から3の中から、最もよいものを一つ選んでください。",
+    ko: "문제지에는 아무것도 인쇄되어 있지 않습니다. 이야기를 듣고, 질문과 선택지를 들은 뒤 1~3 중에서 가장 알맞은 것을 고르세요.",
+    items: [
+      { lines: [
+        ["F","最近、エコバッグを持ち歩く人が増えましたね。でも、実は、エコバッグを作るときにも、レジ袋よりずっと多くの資源が使われているんです。ですから、おしゃれだからと言って次々に買って、家に何枚もしまっておくのでは、かえって環境に悪いことになりかねません。大切なのは、一枚を何度も使うことなのです。"]],
+        q: "この人が一番言いたいことは何ですか。",
+        o: ["エコバッグは何度も使ってこそ環境によいということ","レジ袋はもう使うべきではないということ","エコバッグは買わないほうがいいということ"],
+        e: "エコバッグ自体も資源を使うので、「一枚を何度も使う」ことが大切だという主張。" },
+      { lines: [
+        ["M","来月から、週二日は出社っていう方針になったらしいね。"],
+        ["F","そうなの。在宅だと集中できるんだけど、新人が育たないって、部長が心配してるみたい。"],
+        ["M","確かに、聞きたいことをすぐ聞けないのは、新人にはきついよね。"],
+        ["F","でも、毎日出社に戻すのは現実的じゃないし、週二日くらいがちょうどいいのかも。"]],
+        q: "二人は、新しい出社の方針についてどう考えていますか。",
+        o: ["毎日ではなく週二日なら、ちょうどよいと考えている","毎日出社に戻すべきだと考えている","在宅勤務をもっと増やすべきだと考えている"],
+        e: "「毎日出社は現実的じゃない」「週二日くらいがちょうどいい」と二人とも方針に前向き。" },
+      { lines: [
+        ["F","山口様、お世話になっております。ひまわり美容室です。明日の午後二時にご予約をいただいておりましたが、担当のスタッフが急に体調を崩してしまいまして、別の者に変更させていただけないかと、ご連絡いたしました。もし、担当者のご指名がございましたら、明後日の午前中でしたら空いております。お手数ですが、本日中にお電話いただけますでしょうか。"]],
+        q: "この電話は、何のためのものですか。",
+        o: ["担当者の変更について相談するため","予約の時間を確認するため","料金が変わったことを知らせるため"],
+        e: "担当者が体調不良で、別の人への変更を相談し、希望なら日程変更も提案する留守電。" },
+      { lines: [
+        ["M","外国語の単語を覚えるとき、単語帳を何度も眺めるだけの人が多いですが、それではなかなか身につきません。むしろ、覚えたばかりの単語を、日記や会話の中で一度でも使ってみると、記憶に残りやすくなります。間違えてもかまいません。実際に使ってみることこそが、一番の近道なのです。"]],
+        q: "この人は、単語の覚え方についてどう言っていますか。",
+        o: ["覚えた単語を実際に使うことが大切だと言っている","単語帳を毎日何度も見ることが大切だと言っている","間違えないように覚えるのが大切だと言っている"],
+        e: "「眺めるだけでは身につかない」「使ってみることこそ近道」。間違いは気にしなくてよい。" },
+      { lines: [
+        ["F","ご利用のお客様にお知らせいたします。ただいま、強風の影響により、この線は上下線とも運転を見合わせております。運転再開の見込みは立っておりません。お急ぎのお客様のために、駅前のバス乗り場より、臨時バスを運行しております。ご利用ください。"]],
+        q: "このアナウンスは、何を知らせていますか。",
+        o: ["電車が止まっていて、代わりのバスが出ていること","電車の到着が少し遅れていること","電車の運転が再開したこと"],
+        e: "強風で運転見合わせ、再開のめどなし。振替として臨時バスを運行中。" }
+    ]
+  },
+  { title: "問題4", cat: "listen", label: "即時応答", type: "resp",
+    inst: "問題4では、問題用紙に何も印刷されていません。まず文を聞いてください。それから、それに対する返事を聞いて、1から3の中から、最もよいものを一つ選んでください。",
+    ko: "문제지에는 아무것도 인쇄되어 있지 않습니다. 짧은 말을 듣고, 그에 대한 응답을 들은 뒤 1~3 중에서 가장 알맞은 것을 고르세요.",
+    items: [
+      { lines: [["M","来週の企画書、締め切りに間に合いそうにないんですが……。"]],
+        o: ["じゃ、少し延ばせないか、課長に聞いてみようか。","よかった、予定どおり終わったんだね。","じゃあ、締め切りに間に合うように提出してね。"],
+        e: "間に合わないという相談には、対応策を提案する応答が自然。" },
+      { lines: [["F","部長、お客様がお見えになりました。"]],
+        o: ["すぐ行くから、応接室にお通しして。","ああ、お見えになったよ。","では、お見えしてください。"],
+        e: "「お見えになる」は来るの尊敬語。指示を返す1が自然。" },
+      { lines: [["M","週末、天気がよかったら、ハイキングに行かない？"]],
+        o: ["いいね。雨だったら、映画にしようか。","うん、天気がよければ行かないよ。","あ、昨日行ってきたよ。"],
+        e: "誘いに乗って、天気が悪い場合の代案まで出す1が自然。" },
+      { lines: [["F","田中さん、さっきから電話が鳴りっぱなしですよ。"]],
+        o: ["あ、すみません、気づきませんでした。","ええ、鳴らしてるところです。","はい、電話するつもりでした。"],
+        e: "「〜っぱなし」は放置された状態。指摘に謝る応答が自然。" },
+      { lines: [["M","この資料、コピーしておいてもらえると助かるんだけど。"]],
+        o: ["はい、何部必要ですか。","いいえ、助からなかったです。","あ、もうコピーしてあげました。"],
+        e: "「〜てもらえると助かる」は婉曲な依頼。引き受けて部数を確認する。" },
+      { lines: [["F","昨日の会議、山田さんは出なかったっけ。"]],
+        o: ["いや、出てたよ。後ろのほうにいたけど。","うん、そのうち出ると思うよ。","いや、出るつもりはなかったよ。"],
+        e: "「〜っけ」は記憶確認。否定疑問を「いや、出てたよ」と訂正する。" },
+      { lines: [["F","ごめん、借りた傘、電車に忘れてきちゃって。"]],
+        o: ["いいよ、気にしないで。安いのだし。","うん、忘れてくれてありがとう。","じゃあ、これから電車に忘れよう。"],
+        e: "「〜ちゃって」は〜てしまって。謝罪には許す応答。" },
+      { lines: [["F","先週お貸しした本、そろそろ返してもらえませんか。"]],
+        o: ["すみません、うっかり忘れてました。明日持ってきます。","ええ、貸してあげましょうか。","はい、先週借りたいです。"],
+        e: "返却の催促には、謝罪と返却の約束で応じる。" },
+      { lines: [["M","あの店、行ってみたら、思ったほど安くなかったよ。"]],
+        o: ["そうなんだ。口コミでは安いって聞いたのに。","へえ、思ったより安かったんだね。","安いから、また行こうね。"],
+        e: "「思ったほど〜ない」は期待外れ。それに共感する1。" },
+      { lines: [["F","明日の発表、私がやるしかなさそうだね。"]],
+        o: ["ごめん、頼むよ。僕もできるだけ手伝うから。","そうだね、君はやらなくてもいいよ。","うん、僕が発表してもらうよ。"],
+        e: "「〜しかない」は他に選択肢がない。依頼と協力の申し出が自然。" },
+      { lines: [["M","渡辺さん、今回の件、ご迷惑をおかけしました。"]],
+        o: ["いえ、気にしないでください。","いえ、お迷惑さまでした。","ええ、迷惑をかけてください。"],
+        e: "謝罪には「気にしないでください」。2、3は不自然な表現。" },
+      { lines: [["F","このプリンター、さっきから紙が詰まって、使い物にならないんですよ。"]],
+        o: ["じゃ、修理を頼まないといけませんね。","それはよかったですね。使えてよかった。","じゃ、紙を詰めておきましょう。"],
+        e: "「使い物にならない」は役に立たない。修理の提案が自然。" }
+    ]
+  },
+  { title: "問題5", cat: "listen", label: "統合理解", type: "integrated",
+    inst: "問題5では、長めの話を聞きます。この問題には練習はありません。メモをとってもかまいません。まず話を聞いて、問題用紙の選択肢を読んでください。それから、質問を聞いて、問題用紙の1から4の中から、最もよいものを一つ選んでください。",
+    ko: "긴 대화를 듣습니다. 메모를 해도 됩니다. 대화를 듣고, 질문을 들은 뒤 문제지의 1~4 중에서 가장 알맞은 것을 고르세요.",
+    items: [
+      { lead: "旅行会社で、女の人と男の店員が、旅行のプランについて話しています。", lines: [
+        ["M","いらっしゃいませ。ご旅行のご希望をお聞かせください。"],
+        ["F","来月、母と二人で、温泉に行きたいんです。二泊三日くらいで。"],
+        ["M","ご予算は、お一人様いくらくらいでしょうか。"],
+        ["F","五万円以内に収めたいです。"],
+        ["M","承知しました。海の見える旅館は一人四万五千円、山の宿は三万八千円、貸切の露天風呂つきの宿は五万五千円、街のホテルは四万円です。"],
+        ["F","母は足が悪いので、駅から送迎があるといいんですが。"],
+        ["M","送迎があるのは、海の旅館と露天風呂つきの宿です。山の宿と街のホテルは、駅から歩いて二十分ほどかかります。"],
+        ["F","露天風呂つきの宿は予算オーバーですね。あ、でも、母は露天風呂が大好きなので……いえ、やっぱり予算は守ります。"],
+        ["M","海の旅館は、食事が部屋食ではなく、大広間になりますが。"],
+        ["F","それは構いません。母は人が多い所でも平気ですから。"]],
+        q: "女の人は、どの宿を選びますか。",
+        o: ["海の見える旅館","山の宿","貸切の露天風呂つきの宿","街のホテル"],
+        e: "予算5万円以内かつ送迎あり→海の旅館。露天風呂つきは予算超過、山の宿・街のホテルは送迎なし。" },
+      { lead: "会社で、男の人と女の人が、歓迎会の日について話しています。", lines: [
+        ["M","新入社員の歓迎会なんだけど、来月の十二日はどうかな。"],
+        ["F","十二日は、営業部が大阪に出張で、戻りが夜遅くになるそうです。"],
+        ["M","そうか。じゃあ、十九日は？"],
+        ["F","十九日は、会場にしたいお店が貸切で入ってて……。"],
+        ["M","じゃ、その前の週は？　五日。"],
+        ["F","五日は、新入社員の研修の最終日で、終わるのが夕方六時半なので、少し厳しいかもしれません。"],
+        ["M","うーん。じゃあ、二十六日はどう？"],
+        ["F","二十六日は大丈夫です。お店も空いてました。ただ、部長が、午後は出張でいらっしゃらないとか。"],
+        ["M","ああ、それは夕方には戻るから大丈夫。じゃあ、そこで。"]],
+        q: "歓迎会は、来月の何日になりましたか。",
+        o: ["二十六日","十二日","十九日","五日"],
+        e: "12日は営業部の出張、19日は店が貸切、5日は研修で厳しい。26日は部長も夕方戻りで問題なし。" },
+      { lead: "大学で、女の学生と男の先生が、来学期の授業について話しています。", lines: [
+        ["F","先生、来学期、卒論に役立つ授業をとりたいんですが、何かお勧めはありますか。"],
+        ["M","卒論のテーマは、確か、若者の消費行動でしたよね。それなら、データ分析演習がいいと思うよ。ただ、あれは統計学入門を履修済みであることが条件だけど。"],
+        ["F","統計学入門は、去年とりました。"],
+        ["M","じゃ、問題ないね。あ、でも、データ分析演習は火曜の三限で、君、その時間は就職課のセミナーに行きたいって言ってなかった？"],
+        ["F","そうなんです。セミナーは毎週火曜なので……。"],
+        ["M","同じように使えるのは、社会調査法かな。こちらは水曜だし、アンケートの作り方を学べるから、君のテーマにはむしろ合ってるかも。"],
+        ["F","アンケートは、確かに必要になりそうです。経済学概論は、どうでしょうか。"],
+        ["M","あれは必修だから、君はもうとってるでしょう。"],
+        ["F","あ、そうでした。じゃ、それにします。"]],
+        q: "女の学生は、どの授業をとりますか。",
+        o: ["社会調査法","データ分析演習","統計学入門","経済学概論"],
+        e: "データ分析演習は火曜でセミナーと重なる。統計学入門・経済学概論は履修済み。水曜の社会調査法を選ぶ。" },
+      { lead: "会社で、女の人と男の人が、会議の昼食のお弁当について話しています。", lines: [
+        ["F","明日の会議のお弁当、何個注文すればいいかな。参加者は、うちの部から十人だったよね。"],
+        ["M","はい。ただ、昨日、二人増えて、十二人になりました。"],
+        ["F","十二人ね。あと、取引先の方は？"],
+        ["M","三人いらっしゃる予定です。でも、そのうち一人は、お昼前に帰るそうで、お弁当はいらないとのことでした。"],
+        ["F","じゃあ、取引先は二人分ね。それから、通訳の人も、いつも頼んでたけど。"],
+        ["M","あ、通訳の方は、今回はなしになりました。"],
+        ["F","そう。それと、念のため、予備を一つ多めに頼んでおこうか。"],
+        ["M","予備は、いつも余ってしまうので、やめておきましょう。"],
+        ["F","そうだね。じゃ、その数でお願い。"]],
+        q: "お弁当は、全部でいくつ注文しますか。",
+        o: ["十四個","十五個","十六個","十二個"],
+        e: "自社12人＋取引先2人（3人のうち1人は不要）＝14個。通訳と予備はなし。" }
+    ]
+  }
+];
+
+const FRAG_N1_LANG = [
+  { title: "問題1", part: "文字・語彙", cat: "lang", label: "漢字読み",
+    inst: "＿＿＿の言葉の読み方として最もよいものを、1・2・3・4から一つ選びなさい。",
+    ko: "밑줄 친 말의 읽는 방법으로 가장 알맞은 것을 고르세요.",
+    blocks: [{ kind: "plain", items: [
+      { q: "事件の<u>顛末</u>を詳しく報告した。", o: ["てんまつ","てんみ","てんばつ","でんまつ"], e: "顛末(てんまつ) = 전말, 일의 처음부터 끝까지의 경위." },
+      { q: "今年は海外での売り上げが<u>著しく</u>伸びた。", o: ["いちじるしく","はなはだしく","おびただしく","あざやかしく"], e: "著しい(いちじるしい) = 현저하다. 甚だしい(はなはだしい)와 혼동 주의." },
+      { q: "毎月の食費は五万円で<u>賄う</u>つもりだ。", o: ["まかなう","つくろう","ともなう","いつわる"], e: "賄う(まかなう) = (비용 등을) 충당하다, 조달하다." },
+      { q: "式は<u>厳か</u>な雰囲気の中で行われた。", o: ["おごそか","おろそか","ひそか","あらたか"], e: "厳か(おごそか) = 엄숙함. 疎か(おろそか)·密か(ひそか)와 구별." },
+      { q: "会議の<u>趣旨</u>を参加者に説明した。", o: ["しゅし","しゅうし","しゅじ","しっし"], e: "趣旨(しゅし) = 취지." },
+      { q: "失敗の責任を部下に<u>転嫁</u>するのはよくない。", o: ["てんか","てんが","てんこ","でんか"], e: "転嫁(てんか) = 전가. 責任転嫁(せきにんてんか)." }
+    ]}]
+  },
+  { title: "問題2", part: "文字・語彙", cat: "lang", label: "文脈規定",
+    inst: "（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。",
+    ko: "괄호에 들어갈 말로 가장 알맞은 것을 고르세요.",
+    blocks: [{ kind: "plain", items: [
+      { q: "その雑誌は、事実を（　　）して伝えたとして批判された。", o: ["歪曲","屈折","湾曲","迂回"], e: "事実を歪曲する = 사실을 왜곡하다. 湾曲은 물리적으로 휘어진 모양에 쓴다." },
+      { q: "彼は上司の命令に（　　）従った。", o: ["しぶしぶ","いそいそ","せかせか","うきうき"], e: "しぶしぶ = 마지못해. いそいそ는 기쁘게 서두르는 모양." },
+      { q: "資材の到着が遅れ、工事が（　　）、完成の予定が大幅にずれ込んだ。", o: ["滞って","阻んで","遮って","隔てて"], e: "工事が滞る = 공사가 지체되다(자동사). 阻む·遮る·隔てる는 타동사." },
+      { q: "患者の個人情報を漏らすのは、医師としての（　　）に反する行為だ。", o: ["倫理","論理","原理","心理"], e: "倫理に反する = 윤리에 반하다. 論理는 논리, 原理는 원리." },
+      { q: "新人のころは、先輩の顔色を（　　）ばかりいた。", o: ["うかがって","ためらって","もてあまして","ひがんで"], e: "顔色をうかがう = 눈치를 살피다." },
+      { q: "彼女の勇気ある発言は、停滞していた議論に（　　）を投じた。", o: ["一石","一計","一矢","一括"], e: "一石を投じる = (논의 등에) 파문을 일으키는 문제를 제기하다." },
+      { q: "新薬の開発には、（　　）な費用と長い年月がかかる。", o: ["莫大","偉大","重大","雄大"], e: "莫大な費用 = 막대한 비용. 偉大·雄大는 사람이나 풍경의 웅장함에 쓴다." }
+    ]}]
+  },
+  { title: "問題3", part: "文字・語彙", cat: "lang", label: "言い換え類義",
+    inst: "＿＿＿の言葉に意味が最も近いものを、1・2・3・4から一つ選びなさい。",
+    ko: "밑줄 친 말과 의미가 가장 가까운 것을 고르세요.",
+    blocks: [{ kind: "plain", items: [
+      { q: "彼は会議で、事故の状況を<u>つぶさに</u>説明した。", o: ["詳しく","簡単に","手短に","大げさに"], e: "つぶさに = 상세히, 빠짐없이." },
+      { q: "<u>おびただしい</u>数の観客が会場に詰めかけた。", o: ["非常に多い","意外なほど少ない","ほぼ同じ","徐々に増えた"], e: "おびただしい = (수·양이) 매우 많다." },
+      { q: "完璧に見えた計画に、<u>ほころび</u>が見え始めた。", o: ["小さな欠陥","突然の変更","大きな成果","新たな可能性"], e: "ほころび = 옷의 터진 솔기. 비유적으로 작은 결함·균열." },
+      { q: "彼女は<u>したたかな</u>交渉相手だった。", o: ["手ごわい","おとなしい","あわただしい","気まぐれな"], e: "したたか(強か) = 만만치 않고 끈질기다, 호락호락하지 않다." },
+      { q: "会議が長引き、<u>いたずらに</u>時間ばかりが過ぎていった。", o: ["むだに","楽しく","急いで","少しずつ"], e: "いたずらに = 헛되이, 쓸데없이." },
+      { q: "彼は大会で<u>コンスタントに</u>好成績を残している。", o: ["安定して","偶然に","急に","控えめに"], e: "コンスタント = 변함없이 일정하게, 안정적으로." }
+    ]}]
+  },
+  { title: "問題4", part: "文字・語彙", cat: "lang", label: "用法",
+    inst: "次の言葉の使い方として最もよいものを、1・2・3・4から一つ選びなさい。",
+    ko: "다음 말의 사용법으로 가장 알맞은 것을 고르세요.",
+    blocks: [{ kind: "plain", word: true, items: [
+      { q: "兆し", o: ["長く続いた不況にも、ようやく回復の兆しが見えてきた。","祖父が大事にしていた兆しを、形見として受け取った。","この荷物は兆しが重いので、台車で運ぼう。","兆しをかけて、商品を丁寧に包装した。"], e: "兆し(きざし) = 징조·조짐. '回復の兆し'처럼 변화의 조짐을 가리킨다." },
+      { q: "払拭", o: ["新サービスの導入で、顧客の不安を払拭することができた。","朝食をすばやく払拭して、家を出た。","彼は財布を払拭してしまい、困っている。","お客様の注文を、メモに払拭しておいた。"], e: "払拭(ふっしょく) = (불안·의혹 등을) 말끔히 떨쳐 없앰." },
+      { q: "拍車", o: ["円安が物価の上昇に拍車をかけている。","この道は拍車が多くて、運転しにくい。","犬の散歩に拍車を連れて行った。","彼女は拍車に疲れて眠ってしまった。"], e: "拍車をかける = 박차를 가하다. 진행을 한층 더 빠르게 한다는 뜻." },
+      { q: "ひたむき", o: ["彼はひたむきに練習を重ね、ついに全国大会に出場した。","電車がひたむきに遅れたので、会議に間に合わなかった。","この料理はひたむきな味で、何度でも食べたくなる。","ひたむきに寒いので、コートを着て出かけた。"], e: "ひたむき = 한 가지에 열중하는 모양. 사람의 태도·노력에 쓴다." },
+      { q: "打開", o: ["行き詰まった交渉を打開するため、新しい案を提示した。","窓を打開して、部屋の空気を入れ換えた。","お店は朝九時に打開する予定だ。","本を打開して、第一章から読み始めた。"], e: "打開(だかい) = 막힌 상황·난국을 타개함. 물건을 '여는' 의미에는 쓰지 않는다." },
+      { q: "おろそか", o: ["仕事が忙しくて、健康管理がおろそかになってしまった。","おろそかに走ったので、すぐに疲れてしまった。","このカレーはおろそかな味で、また食べたい。","彼はおろそかな声で、会場中を驚かせた。"], e: "おろそか(疎か) = 소홀함. 「Aがおろそかになる」「Aをおろそかにする」 형태로 자주 쓰며 'A가 소홀해지다·A를 소홀히 하다'라는 뜻." }
+    ]}]
+  },
+  { title: "問題5", part: "文法", cat: "lang", label: "文法形式の判断",
+    inst: "次の文の（　　）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。",
+    ko: "다음 문장의 괄호에 들어갈 가장 알맞은 것을 고르세요.",
+    blocks: [{ kind: "plain", items: [
+      { q: "彼は周囲の反対を（　　）、起業を決意した。", o: ["ものともせず","問わず","皮切りに","限りに"], e: "〜をものともせず = ~을 아랑곳하지 않고. 어려움·반대를 무릅쓰는 뜻." },
+      { q: "長年の夢がかなったときの彼の喜びは、想像に（　　）。", o: ["難くない","足りない","堪えない","限らない"], e: "〜に難くない = ~하기 어렵지 않다(쉽게 ~할 수 있다). 想像に難くない가 정형." },
+      { q: "経営の悪化により、その会社は事業の縮小を（　　）。", o: ["余儀なくされた","余儀なくした","禁じ得なかった","否めなかった"], e: "〜を余儀なくされる = 어쩔 수 없이 ~하게 되다. 수동형으로 쓴다." },
+      { q: "素人（　　）、プロの選手がこんな単純なミスをするとは情けない。", o: ["ならいざしらず","といえども","にひきかえ","はおろか"], e: "〜ならいざしらず = ~라면 몰라도(~가 아닌데). 앞의 경우는 예외로 두고 뒤를 비판한다." },
+      { q: "彼女の活躍は、国内（　　）、海外でも高く評価されている。", o: ["にとどまらず","にひきかえ","をおいて","にかかわらず"], e: "〜にとどまらず = ~에 그치지 않고. 범위가 더 넓음을 나타낸다." },
+      { q: "彼は迷惑をかけたことを謝る（　　）、逆に相手を責め始めた。", o: ["どころか","ながらも","がてら","かたわら"], e: "〜どころか = ~은커녕. 기대와 정반대의 사실을 말할 때 쓴다." },
+      { q: "天候（　　）、試合は予定どおり行われる。", o: ["いかんにかかわらず","とあって","にひきかえ","ならではの"], e: "〜いかんにかかわらず = ~여하에 관계없이. 天候いかんにかかわらず = 날씨와 상관없이." },
+      { q: "突然の訃報に接し、私は涙を（　　）。", o: ["禁じ得なかった","欠かせなかった","惜しまなかった","免れなかった"], e: "〜を禁じ得ない = ~을 억누를 수 없다(감정). 涙を禁じ得ない." },
+      { q: "彼の発明が、私たちの暮らしを一変させたと言っても（　　）。", o: ["過言ではない","例外ではない","無理もない","余地はない"], e: "〜と言っても過言ではない = ~라고 해도 과언이 아니다." },
+      { q: "彼女は今にも泣き出さ（　　）表情で、じっと立ち尽くしていた。", o: ["んばかりの","ずじまいの","べくもない","ざるを得ない"], e: "〜んばかりの = 금방이라도 ~할 듯한. 泣き出さんばかりの表情." }
+    ]}]
+  },
+  { title: "問題6", part: "文法", cat: "lang", label: "文の組み立て",
+    inst: "次の文の＿★＿に入る最もよいものを、1・2・3・4から一つ選びなさい。",
+    ko: "문장을 바르게 배열했을 때 ★에 들어갈 말을 고르세요.",
+    blocks: [{ kind: "sort", items: [
+      { pre: "この宿では、", words: ["地元の食材を","この土地","ならではの","生かした"], order: [0,3,1,2], star: 2, post: "郷土料理が味わえる。", e: "この宿では、地元の食材を生かしたこの土地ならではの郷土料理が味わえる。★＝この土地" },
+      { pre: "資金難により、", words: ["中止","を余儀なくされた","彼らは","計画の"], order: [2,3,0,1], star: 1, post: "。", e: "資金難により、彼らは計画の中止を余儀なくされた。★＝計画の" },
+      { pre: "彼は忙しくて、", words: ["十分な","休日","睡眠時間さえ","はおろか"], order: [1,3,0,2], star: 2, post: "取れない日が続いている。", e: "彼は忙しくて、休日はおろか十分な睡眠時間さえ取れない日が続いている。★＝十分な" },
+      { pre: "この映画は、", words: ["心を","おかない","観る者の","揺さぶらずには"], order: [2,0,3,1], star: 2, post: "傑作だ。", e: "この映画は、観る者の心を揺さぶらずにはおかない傑作だ。★＝揺さぶらずには" },
+      { pre: "この歌は、", words: ["お年寄り","に至るまで","幅広い世代に","子どもから"], order: [3,0,1,2], star: 1, post: "愛されている。", e: "この歌は、子どもからお年寄りに至るまで幅広い世代に愛されている。★＝お年寄り" }
+    ]}]
+  },
+  { title: "問題7", part: "文法", cat: "lang", label: "文章の文法",
+    inst: "次の文章を読んで、文章全体の内容を考えて、［１］から［５］の中に入る最もよいものを、1・2・3・4から一つ選びなさい。",
+    ko: "글 전체의 내용을 생각하며 빈칸에 들어갈 가장 알맞은 것을 고르세요.",
+    blocks: [{ kind: "cloze",
+      text: "現代社会では、あらゆるものが「速さ」を競っている。注文した商品は翌日には届き、知りたいことは検索すれば数秒で分かる。これほどの便利さを手にした今、私たちの暮らしが豊かになったことは［１］。\n［２］、便利さと引き換えに、私たちは何かを失ってはいないだろうか。かつては、分からないことがあれば人に尋ねたり、図書館で何時間も調べたりしたものだ。そうした遠回りをしている［３］、予想もしなかった発見に出会うこともあった。目的の答えだけを最短距離で手に入れる習慣は、思考の寄り道を奪い、好奇心を育てる機会までも減らして［４］。\nもちろん、昔に戻れと主張したいわけではない。技術の進歩を否定した［５］、時代に逆行するだけだ。大切なのは、便利さに頼り切るのではなく、あえて立ち止まって考える時間を意識的に確保することではないだろうか。効率を追い求めるあまり、考えることそのものまで機械に任せてしまえば、人間の想像力は確実に衰えていくだろう。",
+      items: [
+        { o: ["疑う余地がない","疑ってしかるべきだ","疑わずにはおかない","疑いかねない"], e: "便利さで暮らしが豊かになったことは「疑う余地がない」(의심할 여지가 없다). 나머지는 의미가 맞지 않는다." },
+        { o: ["とはいえ","したがって","いわんや","ひいては"], e: "앞 문단의 긍정을 받아 '그렇다고는 해도'로 반전 → とはいえ(역접)." },
+        { o: ["うちに","ことなく","ばかりに","ものを"], e: "〜ているうちに = ~하는 동안에(~하게 되었다). 우연한 발견으로 이어지는 흐름." },
+        { o: ["しまいかねない","しまうべくもない","しまうに足りない","しまってやまない"], e: "〜かねない = ~할 수도 있다(좋지 않은 가능성). 減らしてしまいかねない." },
+        { o: ["ところで","あまり","ばかりか","ものの"], e: "〜たところで = 설령 ~한들(소용없다). 뒤의 '逆行するだけだ'와 호응." }
+      ]
+    }]
+  }
+];
+
+const FRAG_N1_READ = [
+  { title: "問題8", part: "読解", cat: "read", label: "内容理解(短文)",
+    inst: "次の(1)から(4)の文章を読んで、質問に答えなさい。答えは、1・2・3・4から最もよいものを一つ選びなさい。",
+    ko: "짧은 글(1)~(4)을 읽고 질문에 답하세요.",
+    blocks: [
+      { kind: "passage", label: "(1)",
+        text: "件名：「サクラ便」配送料金改定のお知らせ\n\nお客様各位\n\n平素より弊社サービスをご利用いただき、誠にありがとうございます。\n　さて、燃料費および人件費の上昇により、配送網の維持が年々難しくなっております。弊社ではこれまで、業務の効率化によって可能な限り価格を据え置いてまいりましたが、現状では企業努力のみで対応することが困難な状況に至りました。つきましては、誠に勝手ながら、来年四月一日の発送分より、全サイズ一律で一個あたり百円の値上げをさせていただくことにいたしました。なお、法人契約をいただいているお客様につきましては、契約更新の時期まで現行料金を適用いたします。また、あわせて、再配達の削減に向けて、受取日時を事前に指定できるサービスを無料で拡充いたします。\n　お客様にはご負担をおかけすることとなり、心苦しい限りでございますが、今後もサービス品質の向上に努めてまいりますので、何とぞご理解のほどお願い申し上げます。\n\n株式会社サクラ物流",
+        items: [{ q: "この文書の内容と合っているものはどれか。", o: ["法人契約をしている客は、契約を更新するまでは、現在の料金で利用できる。", "値上げの対象は、大きい荷物に限られている。", "受取日時を指定するサービスは、今後、有料になる。", "値上げは、来年四月より前の発送分から適用される。"], e: "「法人契約…契約更新の時期まで現行料金を適用」. 인상은 전 사이즈 일률 100엔, 내년 4월 1일 발송분부터, 수취일시 지정 서비스는 무료 확충." }] },
+      { kind: "passage", label: "(2)",
+        text: "植物は動かないから何も感じていない、と考えられがちだが、実際にはそうとも言えない。たとえばある種の植物は、害虫に葉を食べられると、特有の揮発性の物質を空気中に放出する。この物質を周囲の仲間が感知すると、まだ被害を受けていないにもかかわらず、虫にとって有害な成分を、あらかじめ葉に蓄え始めることが、実験で確かめられている。いわば一種の「警報」である。\n　もっとも、植物が危険を知らせようという意図をもって、この物質を出していると考えるのは早計である。傷ついた葉から物質がたまたま漏れ出し、近くの植物がそれに反応する仕組みを備えていた、というだけの可能性も否定できないからだ。\n　意図の有無はひとまず措くとして、結果的に、植物同士の間で情報のやり取りが成り立っていることは確かだ。静かに見える緑の世界は、私たちが想像するよりも、ずっとにぎやかなのかもしれない。",
+        items: [{ q: "筆者は、植物が害虫の被害に反応する現象について、どう考えているか。", o: ["仲間への意図があるかどうかは断定できないが、結果として情報が伝わっている点は興味深い。", "植物が仲間を守ろうとする意図をもって、物質を出していることは、実験で証明されている。", "物質が偶然漏れ出しているだけなので、研究する価値は低い。", "害虫に食べられた植物は、周囲の植物に影響を与えない。"], e: "「意図の有無はひとまず措くとして、結果的に…情報のやり取りが成り立っている」→ 의도 여부는 단정 불가, 결과적으로 정보 교환이 이루어지는 점이 흥미롭다는 입장. 「早計」=성급함." }] },
+      { kind: "passage", label: "(3)",
+        text: "漆器は、使えば使うほど艶が増すと言われる。新品の漆器は、塗りたての光沢をまとっているが、どこか手になじまない。それが、毎日の食卓で洗われ、拭かれ、手の脂を吸っていくうちに、深みのある色へと変わっていく。ある職人は、「私たちが作るのは八割まで。<u>残りの二割は、使う人が仕上げてくれる</u>」と話していた。\n　この考え方は、工業製品とは対照的である。工場で作られた製品は、出荷される時点が最も新しく、最も完全な状態であり、あとは劣化していくだけだ。一方、漆器は、時間とともに価値を増していく。ところが皮肉にも、手入れが面倒だという理由で敬遠され、漆器を日常的に使う家庭は減る一方である。\n　職人の技を守るには、保護するだけでは足りない。まず日々の暮らしの中で使われなければならないのだ。伝統とは、博物館に飾るものではなく、手の中で育てるものなのだろう。",
+        items: [{ q: "「残りの二割は、使う人が仕上げてくれる」とあるが、どういうことか。", o: ["使い続けることで味わいが深まり、はじめて漆器としての魅力が完成するということ。", "使う人が自分で漆を塗り直さなければ、漆器は完成しないということ。", "職人は未完成の漆器を出荷しても、責任を負わなくてよいということ。", "使う人が丁寧に扱えば、漆器は傷つかないということ。"], e: "앞 문장: 쓰면 쓸수록 윤이 나고 깊은 색이 된다. 사용자의 일상적 사용이 마무리(완성)를 맡는다는 뜻." }] },
+      { kind: "passage", label: "(4)",
+        text: "メールで済むことを、あえて手紙に書くようになって三年になる。きっかけは、大学時代の恩師から届いた一枚の葉書だった。癖のある小さな字で、近況と、私の仕事への励ましが数行だけ書かれていた。内容はとるに足らないものだったが、私はその葉書を何度も読み返した。メールなら、読んで返信して、それで終わりだったろう。\n　手紙には、書く人が机に向かい、言葉を選び、ポストまで歩いた時間が封じ込められている。受け取る側は、文面よりもむしろ、その時間を受け取っているのだと思う。\n　もちろん、手紙は遅い。返事が来るまで一週間かかることもある。しかし、待つあいだに、相手のことを思う時間が生まれる。便利さと引き換えに私たちが失ったのは、実はこの余白だったのではないか。最近は、取引先へのお礼にも、短い一筆を添えるようにしている。",
+        items: [{ q: "筆者は、手紙の良さをどのようなところにあると考えているか。", o: ["相手のために費やされた時間が伝わるうえ、返事を待つ間にも相手を思う余白が生まれること。", "文面が丁寧で、メールよりも内容が正確に伝わること。", "メールよりも確実に、早く相手に届くこと。", "字の癖から、書いた人の人柄がよく分かること。"], e: "「書く人が…時間が封じ込められている」「待つあいだに、相手のことを思う時間が生まれる」. 손편지는 오히려 느리다고 했으므로 두 번째·세 번째는 오답." }] }
+    ]
+  },
+  { title: "問題9", part: "読解", cat: "read", label: "内容理解(中文)",
+    inst: "次の(1)から(3)の文章を読んで、質問に答えなさい。答えは、1・2・3・4から最もよいものを一つ選びなさい。",
+    ko: "중간 길이의 글(1)~(3)을 읽고 질문에 답하세요.",
+    blocks: [
+      { kind: "passage", label: "(1)",
+        text: "地方のバス路線の廃止が相次いでいる。運転手不足に加えて、利用者の減少で採算が取れなくなったためだ。これに対し、一部の自治体は、住民が自家用車を運転して近隣の人を乗せる、乗り合い型の仕組みを導入し始めた。路線バスを維持するために必要な財政負担は年々重くなっており、代替策を探る動きが全国に広がっているのである。\n　ただ、こうした取り組みを「バスの代わり」としてのみ評価するのは、適当ではないと私は考える。ある山あいの町では、住民のボランティアが、高齢者を病院やスーパーに送り届けている。利用者に話を聞くと、「ありがたいのは、移動できることそのものよりも、運転手さんが毎回声をかけてくれること」という答えが多かった。この仕組みは、移動手段であると同時に、孤立しがちな高齢者と社会とをつなぐ役割を担っていたのである。\n　一方で、課題も明らかだ。事故が起きた場合の責任の所在が曖昧であること、運転を担う側も高齢化していることなどである。善意に頼るこの種の仕組みは、担い手がわずかに減っただけで立ち行かなくなる危うさをはらんでいる。始めた当初は意欲にあふれていた人も、負担が続けば、いつまでも無償で続けられるとは限らない。\n　だとすれば、行政に求められるのは、住民の善意に任せきりにせず、保険や謝礼といった面で、制度として下支えすることだろう。公共交通は採算だけで測れるものではなく、人が暮らし続けるための基盤である。その維持にかかる費用は、いわば地域の「安心」への投資と捉えるべきだ。",
+        items: [
+          { q: "山あいの町の利用者が、最もありがたいと感じているのはどんなことか。", o: ["運転手が毎回声をかけてくれて、人とのつながりが感じられること。", "バスよりも運賃が安く、気軽に利用できること。", "自宅の前まで迎えに来てくれること。", "病院やスーパーの営業時間に合わせて、運行してくれること。"], e: "「移動できることそのものよりも、運転手さんが毎回声をかけてくれること」." },
+          { q: "「危うさ」とあるが、どういうことか。", o: ["担い手が少し減るだけで、仕組みを続けられなくなるおそれがあること。", "運転手の善意が、利用者に正しく伝わらないおそれがあること。", "自治体がボランティアに謝礼を払いすぎて、財政が苦しくなるおそれがあること。", "利用者が増えすぎて、運転手が足りなくなるおそれがあること。"], e: "直前の文: 「担い手がわずかに減っただけで立ち行かなくなる」." },
+          { q: "筆者は、この乗り合い型の仕組みについて、どう考えているか。", o: ["孤立を防ぐ役割も果たしているので、行政が制度として支えるべきだ。", "バスの完全な代わりになるので、バス路線は廃止してよい。", "事故の危険があるため、導入を見合わせるべきだ。", "採算が取れるようになるまで、住民の善意に任せておくべきだ。"], e: "마지막 단락: 주민의 선의에 맡기지 말고 보험·사례 등 제도로 뒷받침. 공공교통 유지비는 '안심'에 대한 투자." }
+        ] },
+      { kind: "passage", label: "(2)",
+        text: "自動翻訳の精度が飛躍的に向上し、「もう外国語を学ぶ必要はない」と言う人が現れた。確かに、旅行先で道を尋ねたり、メニューを読んだりする程度なら、アプリで十分だろう。では、語学学習は無用になるのだろうか。この問いに、私は否と答えたい。\n　私は、学習の目的が変わっていくだけだと思う。かつて外国語を学ぶ主な動機は、情報を得ること、そして意思を伝えることにあった。その機能を機械が担うのなら、人間に残される価値は、機械には代替しにくい部分、すなわち、言葉の背後にある文化や、相手との信頼関係にあるはずだ。\n　たとえば、商談の席で、相手が自分の国の言葉で挨拶をしてくれたとする。発音が多少拙くても、こちらは好感を持つだろう。内容を伝えるだけなら、<u>その挨拶は不要である</u>。しかし、そこには「あなたに歩み寄ろうとしている」という意思表示がある。機械を通した完璧な訳文は、正確ではあっても、この種のメッセージを運ぶことはできない。言葉は情報の容れ物であるだけでなく、相手に対する態度そのものでもあるからだ。\n　もっとも、全員が語学を深く学ぶ必要はないだろう。大切なのは、機械に任せる部分と、自分の言葉で語る部分とを、場面に応じて見極める力である。その判断をするためにも、最低限の言語感覚は、やはり身につけておく必要がある。機械の訳文が自然かどうか、相手を傷つける表現になっていないかを、自分で感じ取れなければ、便利な道具も使いこなせないからである。",
+        items: [
+          { q: "筆者によれば、自動翻訳が果たしにくいのはどのようなことか。", o: ["相手に歩み寄ろうとする姿勢を伝えること。", "旅行先で道を尋ねること。", "商談の内容を正確に訳すこと。", "メニューや案内文を読み取ること。"], e: "「機械を通した完璧な訳文は…この種のメッセージ(歩み寄ろうとしている)を運ぶことはできない」." },
+          { q: "「その挨拶は不要である」とあるが、筆者がこう述べているのはなぜか。", o: ["情報の伝達だけを考えれば、挨拶がなくても内容は伝わるが、実際には挨拶に別の意味があると示すため。", "商談では、挨拶よりも先に内容を訳して伝えるべきだと主張するため。", "発音が拙い挨拶は、かえって相手に悪い印象を与えると指摘するため。", "機械が訳せば、挨拶は誰がしても同じだと説明するため。"], e: "「内容を伝えるだけなら」という条件付き。直後の「しかし」で、挨拶には歩み寄りの意思表示があると逆接で展開." },
+          { q: "この文章の内容と合っているものはどれか。", o: ["機械に任せる部分と自分の言葉で語る部分を見極めるために、最低限の言語感覚は必要だ。", "自動翻訳が進歩したので、語学学習の価値はなくなった。", "すべての人が、外国語を深く学ぶべきだ。", "発音が上手であることが、商談では最も重要である。"], e: "最終段落: 全員が深く学ぶ必要はないが、見極める力のため最低限の言語感覚は必要." }
+        ] },
+      { kind: "passage", label: "(3)",
+        text: "在宅勤務が定着し、会議はオンラインで足りるようになった。移動時間が省け、資料の共有も手軽になり、効率は確かに上がった。ところが、ある企業で、導入から一年後に社員を対象に調査をしたところ、「新しいアイデアが出にくくなった」と答えた人が六割に上った。\n　原因として研究者が注目するのは、「雑談」の消失である。オフィスでは、給湯室や廊下での偶然の会話から、思いがけず他部署の取り組みを知り、それが新しい企画のヒントになることが多い。オンライン会議には、議題があり、終了時刻がある。必要な話は交わされるが、必要かどうか分からない話は、はじかれてしまうのだ。\n　この企業は、全員を出社に戻すという選択はしなかった。代わりに、週に一日だけ予定を入れない「雑談の日」を設け、オンライン上に、目的を持たない話をするための部屋を常設した。当初は利用者が少なかったが、管理職が率先して顔を出すうちに、徐々に会話が増えていった。結果として、部署を越えた企画の相談が、少しずつ生まれるようになったという。ここで興味深いのは、雑談を「業務」として制度化したのではなく、気軽に参加できる環境を整えるにとどめた点である。成果への貢献を強調すれば、雑談はたちまち義務に変わり、本来の自由さを失うだろう。効率を追い求めた先で、効率では測れないものの価値をあらためて知らされた事例だと言える。",
+        items: [
+          { q: "調査の結果、アイデアが出にくくなった原因として、研究者が考えているのはどれか。", o: ["目的のない偶然の会話が、ほとんど行われなくなったこと。", "移動時間が省けたことで、社員が考える時間を失ったこと。", "オンライン会議の議題が、多すぎること。", "社員同士が、仕事の進め方で対立したこと。"], e: "「原因として研究者が注目するのは、『雑談』の消失」. 필요한지 모르는 이야기가 배제된다." },
+          { q: "この企業が行った対策について、正しいものはどれか。", o: ["予定を入れない日と、目的のない話ができるオンラインの部屋を用意した。", "全員を出社させ、オフィスでの会議を増やした。", "雑談の内容と成果を報告させ、業務として評価することにした。", "オンライン会議の終了時刻を、なくした。"], e: "週に一日の「雑談の日」＋オンライン常設ルーム. 전원 출근 복귀는 하지 않았고, 업무로 제도화하지도 않았다." },
+          { q: "筆者が「興味深い」と述べているのは、どのような点か。", o: ["雑談を制度化せず、自由に参加できる環境づくりにとどめた点。", "管理職が、雑談の日に積極的に発言した点。", "雑談の効果を数字で示し、社員を納得させた点。", "利用者が、最初から多かった点。"], e: "「雑談を『業務』として制度化したのではなく、気軽に参加できる環境を整えるにとどめた点」." }
+        ] }
+    ]
+  },
+  { title: "問題10", part: "読解", cat: "read", label: "内容理解(長文)",
+    inst: "次の文章を読んで、質問に答えなさい。答えは、1・2・3・4から最もよいものを一つ選びなさい。",
+    ko: "긴 글을 읽고 질문에 답하세요.",
+    blocks: [
+      { kind: "passage",
+        text: "私の暮らす街に、築九十年を超える銀行の建物があった。石造りの重厚な外観で、街の象徴のような存在だったが、老朽化と耐震性の問題から、数年前に解体が決まった。反対運動も起きたものの、結局、建物は取り壊され、跡地には現代的な複合ビルが建った。\n　解体の前、私は一度だけ、地元の歴史を伝える団体の計らいで、内部を見学する機会を得た。天井は驚くほど高く、窓から差し込む光が、大理石の床に長い影を落としていた。案内してくれた元行員の男性は、「この床のへこみは、毎日ここを通ったお客さんが作ったものです」と言った。人々が足を運んだ年月が、そのまま建物の形になっている。<u>それは、設計図には決して描かれない部分だった</u>。\n　建築の保存をめぐる議論は、しばしば「文化財として価値があるか」という問いに集約される。価値があるなら残し、なければ壊す。一見明快だが、この問いには落とし穴がある。価値の有無を専門家が判断する以上、そこから漏れた建物は、「残す理由のないもの」として扱われてしまうからだ。しかし、街の人にとっての建物の意味は、必ずしも建築史上の評価とは一致しない。待ち合わせの目印だったとか、卒業写真を撮った場所だったとか、そうした個人的な記憶の積み重ねこそが、建物と人とを結びつけているのである。\n　もちろん、安全性を無視して残せと言うのではない。耐震補強には莫大な費用がかかり、維持管理の負担を誰が負うのかという現実的な問題もある。感傷だけで保存を主張するのは、無責任というものだろう。ただ、だからといって「壊すか残すか」の二択に議論を狭めてしまうことにも、私は疑問を覚える。近年、欧州では、古い工場の外壁や骨組みを残しながら、内部を美術館や住宅に作り替える例が増えている。完全な保存でも全面的な解体でもない、第三の道があるのだ。\n　結局のところ、建物を残すとは、過去を凍結することではない。使い続けることで新しい記憶を重ね、街の時間を途切れさせないことだと思う。あの銀行の跡地に建ったビルが、数十年後、誰かの「思い出の場所」になるかどうかは分からない。ただ、その可能性を最初から奪わない設計であってほしいと、今は願っている。街の記憶は、誰か一人の手で守られるものではなく、そこに暮らす人々が日々の暮らしの中で少しずつ編んでいくものだからだ。",
+        items: [
+          { q: "「それは、設計図には決して描かれない部分だった」とあるが、「それ」は何を指しているか。", o: ["長年多くの人が通ったことで、床に刻まれた痕跡。", "元行員の男性が、案内の途中で語った思い出話。", "天井の高さや大理石の質感など、建物の見事な造り。", "耐震性に問題があるという、建物の欠点。"], e: "「それ」は直前の文: 사람들이 발걸음한 세월이 그대로 건물의 형태가 된 것(바닥의 움푹 팬 곳)을 가리킨다." },
+          { q: "「この問いには落とし穴がある」とあるが、どのような落とし穴か。", o: ["専門家の評価から外れた建物は、住民にとって意味があっても、保存の対象にされにくいこと。", "価値のある建物が、専門家の誤った判断によって取り壊されてしまうこと。", "文化財に指定されると、建物を自由に使えなくなること。", "価値の有無を決めるのに、多額の費用と時間がかかること。"], e: "直後の文: 「価値の有無を専門家が判断する以上、そこから漏れた建物は、『残す理由のないもの』として扱われてしまう」." },
+          { q: "筆者は、建物の保存をめぐる議論について、どのように述べているか。", o: ["感傷だけで保存を主張するのは問題だが、壊すか残すかの二択にとらわれるのも疑問だ。", "安全性や費用を考えれば、古い建物はすべて壊すべきだ。", "個人的な記憶が結びついている建物は、費用にかかわらず残すべきだ。", "欧州の例にならって、古い建物はすべて美術館に作り替えるべきだ。"], e: "4단락: 「感傷だけで…無責任」「二択に…疑問」→ 제3의 길(외벽·골조를 남기고 내부를 개조)." },
+          { q: "筆者の考えに合うものはどれか。", o: ["建物を残すとは、使い続けることで新しい記憶を重ね、街の時間をつなげることだ。", "建物は、設計された当時の姿のまま、凍結して保存するのが望ましい。", "新しく建てるビルは、数十年後に思い出の場所になるように、古い建物をまねて造るべきだ。", "建築史上の評価が高い建物だけを、残すべきだ。"], e: "最終段落: 「過去を凍結することではない。使い続けることで新しい記憶を重ね、街の時間を途切れさせない」." }
+        ] }
+    ]
+  },
+  { title: "問題11", part: "読解", cat: "read", label: "統合理解",
+    inst: "次のAとBは、それぞれ別の筆者が書いた文章である。二つの文章を読んで、質問に答えなさい。答えは、1・2・3・4から最もよいものを一つ選びなさい。",
+    ko: "A와 B 두 글을 읽고 질문에 답하세요.",
+    blocks: [
+      { kind: "passage",
+        text: "A\n観光地を訪れる人が増え続けている。喜ばしいことのように思えるが、現場の実感は異なる。私の勤める町では、休日になると細い参道が人で埋まり、住民が自宅に帰るのに三十分かかる日もある。ごみの放置や私有地への立ち入りも相次ぎ、早朝や深夜の騒音に悩まされる家庭も少なくない。住民の我慢は限界に近い。\n　こうした現状に対し、私は、入域料の導入と、一日あたりの入場者数の上限設定を提案したい。入域料は、環境の保全や清掃、警備の費用に充てることができる。観光客に応分の負担を求めることは、決して排他的なことではない。むしろ、観光資源を未来に残すための、受益者負担の考え方である。数を絞れば、一人あたりの体験の質も向上し、結果的に観光地としての価値も守られるはずだ。実際、すでに入場者数を制限している海外の観光地では、満足度がむしろ上がったという報告もある。「誰でも、いつでも来られる」ことを善とする発想を、そろそろ見直す時期に来ている。\n\nB\n観光客の集中が地域に負担をかけているという点には、私も異論はない。ただ、入域料や入場制限を最初の手段として選ぶことには、慎重でありたい。私の町の商店街は、観光客の消費によって成り立っており、客足が目に見えて減れば、廃業に追い込まれる店も出かねないからだ。住民の中にも、観光に関わる仕事で生計を立てている人は多い。\n　問題の本質は、観光客の「総数」よりも、特定の日時と場所への「集中」にあると私は考える。実際、平日の午前や、参道から少し離れた寺には、驚くほど人が少ない。まずは、混雑の状況をリアルタイムで知らせ、空いている場所や時間帯へ誘導する仕組みを整えるべきだろう。それでも解決しなければ、入域料を検討すればよい。順序を誤れば、「歓迎されていない」という印象だけが広がり、町の長期的な評判を損なうことにもなりかねない。観光客と住民が共存する道は、規制だけで開けるものではないと思う。",
+        items: [
+          { q: "AとBが、共通して認めていることはどれか。", o: ["観光客が特定の時期や場所に集まることで、地域に負担が生じていること。", "観光客の総数を、早急に減らす必要があること。", "入域料を導入すれば、混雑が解消されること。", "観光客の消費が、地域の商店を支えていること。"], e: "A: 住民の我慢は限界／B: 「負担をかけているという点には、私も異論はない」. 총수 감소·입역료 효과는 B가 동의하지 않는다." },
+          { q: "入域料について、AとBはどのような立場か。", o: ["Aは保全費用のために導入を提案し、Bはまず混雑の分散を図り、それでも解決しなければ検討すればよいとしている。", "Aは導入すべきだとし、Bは理由を問わず導入に反対している。", "Aは将来的に検討すればよいとし、Bは今すぐ導入すべきだとしている。", "AもBも、混雑が解消されるまで、導入を見送るべきだとしている。"], e: "A: 環境保全・清掃・警備費に充てるため導入を提案. B: 「それでも解決しなければ、入域料を検討すればよい」＝최후의 수단(전면 반대는 아님)." },
+          { q: "Bの筆者が、Aの提案に対して懸念していることは何か。", o: ["観光客が減って地元の商店が打撃を受け、町が歓迎していないという印象が広まること。", "入域料の使い道が、住民に十分に説明されないこと。", "入場者数の上限を超えた観光客が、私有地に入ってしまうこと。", "料金を払わない観光客が増え、ごみの放置が悪化すること。"], e: "B: 「客足が…減れば、廃業に追い込まれる店も」「『歓迎されていない』という印象だけが広がり…評判を損なう」." }
+        ] }
+    ]
+  },
+  { title: "問題12", part: "読解", cat: "read", label: "主張理解(長文)",
+    inst: "次の文章を読んで、質問に答えなさい。答えは、1・2・3・4から最もよいものを一つ選びなさい。",
+    ko: "평론 형식의 긴 글을 읽고 질문에 답하세요.",
+    blocks: [
+      { kind: "passage",
+        text: "現代人は、かつてのどの時代よりも多くの記録を残している。旅先では、目の前の景色を見る前に、まずスマートフォンをかざして撮影する。食事の前には写真を撮り、イベントでは画面越しに舞台を眺める。記録が容易になれば、記憶も補強されるはずだ、という素朴な期待がそこにはある。しかし、近年の心理学の研究は、その期待に疑問を投げかけている。ある実験では、美術館で作品を写真に撮った人のほうが、ただ眺めた人よりも、作品の細部を覚えていないという結果が出た。「写真撮影効果」と呼ばれる現象である。\n　この現象の説明は、一見単純だ。撮影によって、記憶という仕事を機械に預けてしまうので、人間の側が覚える努力を怠るのだ、と。確かに一理あるが、事態はもう少し複雑ではないかと私は考えている。問題は、外部に預けること自体ではない。人類は、文字を発明して以来、ずっと記憶を外に預けてきたのである。むしろ問うべきは、何を預け、何を手元に残すのか、ということだ。\n　記憶とは、過去を保存しておく倉庫ではなく、思い出すたびに再構成される営みである。同じ出来事でも、年月を経て語り直すたびに、強調される部分も、与えられる意味も変わっていく。こうした変化は、記録の観点からすれば「劣化」だが、生きていくうえでは、むしろ必要な機能だ。過去の失敗は、時間をかけて教訓へと変わり、つらい経験は、やがて語ることのできる物語になる。記憶の曖昧さは、欠陥ではなく、人間が過去と折り合いをつけるための柔軟性なのである。\n　これに対して、写真や動画は、あまりに忠実だ。数年前の一枚の画像は、そのときの表情も、光の具合も、寸分違わず再現する。便利ではあるが、<u>その正確さは、記憶が本来持っている「変わる」可能性を、ときに押さえ込む</u>。SNSが過去の投稿を「思い出」と称して繰り返し表示してくる状況では、私たちは、過去を自分の手で解釈し直す機会を、失いつつあるのではないか。\n　誤解のないように言えば、私は記録を捨てよと主張しているのではない。記録は、記憶を支える頼もしい手がかりである。ただ、記録が記憶の代わりになると考えたとき、人は、過去を「持っている」つもりで、実際には過去と向き合う機会を手放してしまう。大切なのは、記録を、思い出すための入口として位置づけることだ。写真を見て、あのとき何を感じていたのかを、自分の言葉で語ってみる。その作業を経てはじめて、記録は私たちの記憶となり、人生の一部になるのである。",
+        items: [
+          { q: "「写真撮影効果」について、筆者はどう考えているか。", o: ["記憶を外に預けること自体ではなく、何を預けて何を手元に残すかが問われるべきだ。", "機械に頼る人間が、覚える努力を怠ったことが唯一の原因だ。", "記憶を外部に預けることは、人類が避けるべき行為だ。", "実験の結果は、写真撮影によって記憶が強化されることを示している。"], e: "2단락: 「問題は、外部に預けること自体ではない…何を預け、何を手元に残すのか」. 「一理あるが、事態はもう少し複雑」＝부분적 동의일 뿐 유일한 원인은 아님." },
+          { q: "筆者が、「記憶の曖昧さは、欠陥ではなく」と述べるのはなぜか。", o: ["記憶が思い出すたびに変化することで、人は経験を教訓や物語に変え、過去と折り合いをつけられるから。", "記憶が曖昧なほうが、細部まで正確に覚えているよりも、再現性が高いから。", "曖昧な記憶は、記録よりも長い期間、保存されるから。", "記憶が変化することで、過去の失敗を忘れて、気持ちを切り替えられるから。"], e: "3단락: 「過去の失敗は…教訓へ、つらい経験は…物語に」「過去と折り合いをつけるための柔軟性」. '잊어버린다'가 아니라 '재해석된다'는 점에 주의." },
+          { q: "「その正確さは、記憶が本来持っている『変わる』可能性を、ときに押さえ込む」とは、どういうことか。", o: ["写真が過去の姿を固定して示すため、人が過去の意味づけを改めて考え直す余地が狭められるということ。", "写真の画質が高すぎると、人が見たくない過去まで思い出してしまうということ。", "写真が不正確だと、人は過去の出来事を誤って記憶してしまうということ。", "写真を撮ることに夢中になると、目の前の出来事を直接見られなくなるということ。"], e: "直後: SNS의 반복 표시로 「過去を自分の手で解釈し直す機会」를 잃는다. 사진의 충실함이 기억의 재구성 가능성을 억누른다." },
+          { q: "この文章で、筆者が最も言いたいことは何か。", o: ["記録は思い出すための入口として使い、自分の言葉で語り直してはじめて、自分の記憶になる。", "記憶を正確に保つために、できるだけ多くの写真や動画を残すべきだ。", "記録は記憶を損なうので、写真やSNSの利用はやめるべきだ。", "記録と記憶は別物なので、互いに影響を与えることはない。"], e: "마지막 단락: 「記録を、思い出すための入口として位置づける…自分の言葉で語ってみる…はじめて記録は私たちの記憶となる」. 기록 자체를 버리라는 주장은 아님." }
+        ] }
+    ]
+  },
+  { title: "問題13", part: "読解", cat: "read", label: "情報検索",
+    inst: "右のページは、貸会議室の利用案内である。下の質問に答えなさい。答えは、1・2・3・4から最もよいものを一つ選びなさい。",
+    ko: "대관 회의실 이용 안내를 보고 질문에 답하세요.",
+    blocks: [
+      { kind: "info",
+        html: "<div class='info'><div class='info-t'>ミナト貸会議室　ご利用案内</div><table><tr><th>利用時間</th><td>9:00〜22:00（1時間単位／最低2時間から）</td></tr><tr><th rowspan='3'>基本料金<br>（1時間・平日）</th><td>A室（定員30名）　6,000円</td></tr><tr><td>B室（定員12名）　3,000円</td></tr><tr><td>C室（定員6名）　1,800円</td></tr><tr><th>土日祝日</th><td>基本料金が20％増しになります。（夜間加算は対象外）</td></tr><tr><th>夜間加算</th><td>18:00以降の時間帯は、1時間につき一律800円を加算します。</td></tr><tr><th>会員割引</th><td>会員の方は、施設利用料金（基本料金＋夜間加算）が10％引きになります。（備品料金は割引の対象外）</td></tr><tr><th>備品料金</th><td>プロジェクター　1回1,000円　／　マイク　1回500円</td></tr></table><ul><li>利用人数は、必ず定員以内としてください。人数に合う部屋のうち、最も小さい部屋をご利用いただきます。</li><li>キャンセル料は、利用日の7日前までは無料、6日前から3日前までは施設利用料金の30％、2日前以降は50％です。</li><li>キャンセル料は、会員割引・備品料金を除いた施設利用料金（土日祝日の割増、夜間加算を含む）を基準に計算します。</li></ul></div>",
+        items: [
+          { q: "会員の佐藤さんは、水曜日（平日）の14時から20時まで、10名の会議のために部屋を借り、プロジェクターを使う。支払う金額はいくらか。", o: ["18,640円", "18,540円", "17,200円", "20,600円"], e: "10명→B실(3,000×6h=18,000)+야간가산 18~20시 2h×800=1,600 → 19,600. 회원 10%할인=17,640. 프로젝터 1,000(할인 제외) 추가 → 18,640엔." },
+          { q: "会員ではない田中さんは、土曜日の10時から13時まで、20名の会議のために部屋を予約したが、利用日の5日前にキャンセルした。キャンセル料はいくらか。", o: ["6,480円", "5,400円", "10,800円", "3,240円"], e: "20명→A실. 6,000×3h=18,000, 토요일 20% 할증 → 21,600. 5일 전=3~6일 전 구간이므로 30% → 6,480엔." }
+        ] }
+    ]
+  }
+];
+
+const FRAG_N1_LISTEN = [
+  { title: "問題1", cat: "listen", label: "課題理解", type: "task",
+    inst: "問題1では、まず質問を聞いてください。そのあと、問題用紙の選択肢を読んでください。読む時間があります。それから話を聞いて、問題用紙の1から4の中から、最もよいものを一つ選んでください。",
+    ko: "먼저 질문을 듣고, 선택지를 읽은 뒤(읽는 시간 있음), 대화를 듣고 1~4 중에서 가장 알맞은 것을 고르세요.",
+    items: [
+      { lead: "会社で、課長と部下が来週の展示会の準備について話しています。",
+        lines: [["F","田中君、展示会のパンフレット、印刷会社に発注した？"],["M","はい、昨日、五百部でお願いしました。"],["F","五百部か。去年は途中で足りなくなったから、八百部にしておいたほうがいいんじゃない？"],["M","ですが、予算がぎりぎりでして。"],["F","予算のことは、私から部長に掛け合っておくから。部数の変更は、今日中に印刷会社に連絡してくれればいいよ。あ、でもその前に、ブースの配置図を総務に出してくれる？　締め切りが今日の三時なんだ。"],["M","承知しました。では、配置図を先に出してから、印刷会社に連絡します。"],["F","そうして。"]],
+        q: "男の人は、このあとまず何をしますか。",
+        o: ["ブースの配置図を総務に提出する","印刷会社に部数の変更を連絡する","部長に予算について相談する","パンフレットの原稿を修正する"],
+        e: "순서: 배치도를 총무부에 제출(오늘 3시 마감) → 인쇄회사에 부수 변경 연락. 예산은 과장이 부장에게 직접 말하겠다고 했으므로 남자의 일이 아님." },
+      { lead: "大学の研究室で、女の学生と先生が学会のポスターについて話しています。",
+        lines: [["F","先生、来週の学会で使うポスターができたので、見ていただけますか。"],["M","どれどれ。うん、図はわかりやすいね。ただ、結論の部分が文字ばかりで読みにくいな。箇条書きにしたらどう？"],["F","わかりました。あの、参考文献も載せたほうがよいでしょうか。"],["M","スペースに余裕がないなら、省略していいよ。配布資料に載せれば十分だから。それより、データの出典を図の下に小さくでも入れておいて。"],["F","はい。では、結論を直して、出典も入れます。"],["M","あ、それと、印刷は大学の印刷室を使うんだよね。あそこは混むから、予約を先に入れておいたほうがいいよ。直すのはそのあとでも間に合うから。"],["F","そうですか。では、まずそちらを済ませます。"]],
+        q: "女の学生は、まず何をしますか。",
+        o: ["印刷室を予約する","結論を箇条書きに直す","図の下に出典を入れる","参考文献を載せる"],
+        e: "수정은 나중에 해도 되므로 혼잡한 인쇄실 예약을 먼저. 참고문헌은 생략해도 된다고 했음." },
+      { lead: "会社で、上司と部下が納品の遅れについて話しています。",
+        lines: [["M","山口さん、A社への納品、来週の月曜に間に合わないって本当？"],["F","はい、部品の入荷が遅れておりまして、水曜になりそうです。"],["M","そうか。まず、先方にお詫びを入れないとな。メールで済ませていいかな。"],["F","いえ、A社の担当の方は、電話のほうがよいと思います。メールだと誠意が伝わりにくいと、以前おっしゃっていましたので。"],["M","そうか。それなら、電話は私がかけるよ。山口さんは、お詫びの文書を作って、電話のあとに送ってもらえる？"],["F","かしこまりました。あの、水曜でも間に合わなかった場合に備えて、別の仕入れ先にも当たっておきましょうか。"],["M","それは、先方の反応を見てからでいい。"]],
+        q: "女の人は、このあとまず何をしますか。",
+        o: ["お詫びの文書を作成する","A社に電話をかける","別の仕入れ先に連絡する","納品日を水曜に変更する"],
+        e: "전화는 상사가 걸고, 여자는 사과문 작성. 다른 거래처 알아보기는 상대 반응을 본 뒤로 보류." },
+      { lead: "市役所の窓口で、男の人と職員が引っ越しの手続きについて話しています。",
+        lines: [["M","来月、隣の市に引っ越すので、手続きについて伺いたいのですが。"],["F","では、まず転出届を出していただくことになります。本人確認書類はお持ちですか。"],["M","はい。マイナンバーカードと運転免許証があります。"],["F","マイナンバーカードがあれば十分です。国民健康保険には入っていらっしゃいますか。"],["M","いえ、会社の保険です。"],["F","でしたら、保険の手続きは会社のほうでなさってください。転出届は、引っ越しの二週間前からお出しいただけますので、来月の初めにもう一度いらしていただくことになりますが、よろしいでしょうか。"],["M","はい。あ、でも来月は出張が多いので……。"],["F","その場合は、郵送でも受け付けております。今日は、用紙をお持ち帰りになって、ご記入いただくだけでけっこうです。"],["M","わかりました。では、そうします。"]],
+        q: "男の人は、今日この窓口で何をしますか。",
+        o: ["転出届の用紙を受け取る","転出届を提出する","会社に保険の手続きを頼む","転出届を郵送する"],
+        e: "전출 신고는 이사 2주 전부터 가능해 오늘은 용지만 받아 간다. 우편 접수는 나중 선택지일 뿐 '오늘'의 행동이 아님." },
+      { lead: "会社で、先輩と後輩が明日のセミナーの会場準備について話しています。",
+        lines: [["F","明日のセミナー、会場の準備は進んでる？"],["M","はい、椅子は百二十脚並べ終わりました。"],["F","参加者は百人の予定だったけど、昨日、二十人ぐらいキャンセルが出たの。だから百脚で足りるんじゃない？"],["M","では、二十脚片付けましょうか。"],["F","ううん、当日の飛び入りもあるかもしれないから、そのままにしておいて。それより、マイクの音を確認してくれる？　先週の講演で、後ろの席に聞こえにくかったって言われたの。"],["M","わかりました。あ、でも、受付の名簿もまだ最新のものに更新していなくて。"],["F","それは私がやっておくわ。"]],
+        q: "男の人は、このあとまず何をしますか。",
+        o: ["マイクの音を確認する","椅子を二十脚片付ける","受付の名簿を更新する","椅子を追加で並べる"],
+        e: "의자는 그대로 두고, 명부는 여자가 처리. 남자는 마이크 음량 확인." },
+      { lead: "大学で、二人の学生がゼミの発表について話しています。",
+        lines: [["F","来週のゼミ発表のアンケート結果、まとめた？"],["M","回答は集計したんだけど、グラフにするのはこれから。年代別と地域別、どっちで作ろうかな。"],["F","先生は年代別のほうに関心があるって言ってたよ。ただ、地域別も参考資料として付けておくと、説得力が増すかも。"],["M","なるほど。でも時間がないから、まず年代別を作って、余裕があったら地域別を足すよ。あ、その前に、回答の中に明らかな入力ミスがあったから、そこを直さないと。"],["F","それ、先に直しておかないと、グラフがおかしくなるもんね。"],["M","うん。"]],
+        q: "男の人は、まず何をしますか。",
+        o: ["回答の入力ミスを直す","年代別のグラフを作る","地域別のグラフを作る","先生に相談する"],
+        e: "그래프 작성 전에 입력 오류 수정이 먼저 → 연령별 그래프 → 여유가 있으면 지역별." }
+    ]
+  },
+  { title: "問題2", cat: "listen", label: "ポイント理解", type: "point",
+    inst: "問題2では、まず質問を聞いてください。そのあと、問題用紙の選択肢を読んでください。読む時間があります。それから話を聞いて、問題用紙の1から4の中から、最もよいものを一つ選んでください。",
+    ko: "질문 → 선택지 읽기(읽는 시간 있음) → 대화를 듣고 1~4 중에서 가장 알맞은 것을 고르세요.",
+    items: [
+      { lead: "会社で、男の人と女の人が新規事業について話しています。",
+        lines: [["M","例の新規事業、結局、見送りになったそうですね。市場調査では好感触だったのに。"],["F","ええ。需要は十分あるんです。ただ、初期投資が当初の見積もりの倍近くになることがわかって、役員会で、リスクが大きすぎると判断されたんです。"],["M","人材が足りないからですか。"],["F","いえ、それは外部から採用すればいいという意見でした。"]],
+        q: "新規事業が見送られた最大の理由は何ですか。",
+        o: ["初期投資が見積もりより大幅に増えるから","市場の需要が見込めないから","必要な人材が確保できないから","役員会で意見が割れたから"],
+        e: "수요는 충분하고 인재는 외부 채용으로 해결 가능. 초기 투자가 견적의 2배에 가까워 리스크가 크다고 판단." },
+      { lead: "大学で、先生と女の学生が卒業論文について話しています。",
+        lines: [["F","先生、卒論のテーマを変えたいのですが。"],["M","どうして？　今のテーマ、先行研究もよく読み込んでいたよね。"],["F","はい。ただ、調べるうちに、調査対象の方々に協力していただくのが難しいとわかりまして。内容に不満があるわけではないんです。"],["M","なるほど。つまり、協力者が集まらないのが問題なんだね。"],["F","そうです。"]],
+        q: "女の学生がテーマを変えたい理由は何ですか。",
+        o: ["調査に協力してくれる人が見つからないから","先行研究が少ないから","今のテーマに興味がなくなったから","提出期限に間に合わないから"],
+        e: "내용 불만은 아니라고 명시. 조사 대상의 협력을 얻기 어려운 것이 이유." },
+      { lead: "会社で、男の人と女の人が同僚の退職について話しています。",
+        lines: [["M","佐藤さん、来月で辞めるって聞いたけど、給料の面で何か不満が？"],["F","いえ、待遇には満足してるの。残業が多いのも、覚悟の上だったし。"],["M","じゃあ、人間関係？"],["F","それも全然。実は、実家の家業を継ぐことにしたの。父の体調のこともあって。"]],
+        q: "女の人が会社を辞める理由は何ですか。",
+        o: ["実家の家業を継ぐから","給料に不満があるから","残業が多すぎるから","職場の人間関係がよくないから"],
+        e: "급여·잔업·인간관계 모두 부정. 본가의 가업을 잇기 위해 퇴사." },
+      { lead: "会社で、部長と部下が売り上げについて話しています。",
+        lines: [["F","先月の売り上げ、前の年より一割も落ちたけど、原因はわかった？"],["M","はい。競合店の出店が影響していると考えていたんですが、データを見ると、客数はほとんど変わっていないんです。"],["F","じゃあ、客単価が下がったってこと？"],["M","そうです。セールの回数を増やしたことで、安い商品ばかり買われるようになってしまって。"]],
+        q: "売り上げが落ちた原因は何ですか。",
+        o: ["客一人当たりの購入金額が下がったこと","競合店の出店で客が減ったこと","商品を値上げしたこと","セールの回数を減らしたこと"],
+        e: "객수는 거의 같고 객단가가 하락. 세일 횟수를 늘려 저가품만 팔린 것이 원인." },
+      { lead: "会社で、女の人と男の人が昨日の講演について話しています。",
+        lines: [["F","昨日の講演、どうだった？　内容はけっこう専門的だったでしょう。"],["M","うん。正直、話の内容は難しかったし、スライドも文字が多くて読みづらかったよ。でも、最後に講師が実際の失敗例を紹介してくれたのが、すごく参考になった。"],["F","へえ、成功例じゃなくて？"],["M","うん、失敗例のほうが現実的で、自分の仕事に置き換えて考えやすいんだ。"]],
+        q: "男の人が講演で最も評価しているのはどんな点ですか。",
+        o: ["失敗した事例を具体的に紹介した点","専門的な内容を分かりやすく説明した点","スライドが見やすかった点","成功例が豊富だった点"],
+        e: "내용은 어려웠고 슬라이드도 읽기 힘들었지만, 마지막 실패 사례 소개가 참고가 되었다고 평가." },
+      { lead: "会社で、男の人と女の人が引っ越し先について話しています。",
+        lines: [["M","結局、駅前のマンションにしたんだって？　駅から遠いほうが家賃も安いし、広いのに。"],["F","うん。最初は広さ重視で郊外の物件を見てたんだけど、通勤に一時間半かかるとわかって。毎日だと体がもたないなって。"],["M","部屋が狭くなっても、いいの？"],["F","うん、それは割り切った。"]],
+        q: "女の人が駅前のマンションに決めた最も大きな理由は何ですか。",
+        o: ["通勤時間を短くしたかったから","家賃が安かったから","部屋が広かったから","周辺の環境が静かだから"],
+        e: "집세·넓이는 포기하고(割り切った), 통근 1시간 반을 견딜 수 없어 역 앞으로 결정." },
+      { lead: "会社で、男の人と女の人が在宅勤務の制度について話しています。",
+        lines: [["M","在宅勤務、来月から週三日が二日に減るそうですね。"],["F","ええ。生産性が落ちたわけではないんですが、部署間の連絡がうまくいかなくなってきたという声が多くて。"],["M","経費を削減するためじゃないんですか。"],["F","それは関係ないようです。"]],
+        q: "在宅勤務の日数を減らす理由は何ですか。",
+        o: ["部署間の連携に問題が出てきたから","生産性が低下したから","経費を削減したいから","出社を希望する社員が増えたから"],
+        e: "생산성 저하와 경비 절감은 부정. 부서 간 연락·연계가 잘 안 된다는 의견이 많아서." }
+    ]
+  },
+  { title: "問題3", cat: "listen", label: "概要理解", type: "summary",
+    inst: "問題3では、問題用紙に何も印刷されていません。この問題は、全体としてどんな内容かを聞く問題です。話の前に質問はありません。まず話を聞いてください。それから、質問と選択肢を聞いて、1から3の中から、最もよいものを一つ選んでください。",
+    ko: "문제지에는 아무것도 인쇄되어 있지 않습니다. 이야기를 먼저 듣고, 질문과 선택지를 들은 뒤 1~3 중에서 고르세요.",
+    items: [
+      { lines: [["F","近年、シェアリングエコノミーが急速に広がっています。物を所有せず、必要なときだけ借りる。この考え方は、環境への負担を減らし、個人の経済的な負担も軽くするとして注目されてきました。ところが、その一方で、サービスを提供する側の働く環境が不安定になっているという問題も指摘されています。便利さの裏側で、働く人の権利がどう守られるのか。今後は、利用者の利便性だけでなく、この点についても議論を深めていく必要があるでしょう。"]],
+        q: "話し手が最も言いたいことは何ですか。",
+        o: ["利便性だけでなく、提供する側の労働環境にも目を向けるべきだ","環境のために、シェアリングエコノミーを今後も拡大させるべきだ","物を所有する時代に戻る必要がある"],
+        e: "장점을 소개한 뒤 '그러나'로 제공자 측 노동환경 문제를 제기하고, 이 점도 논의해야 한다고 결론." },
+      { lines: [["M","伝統工芸の世界では、後継者不足がよく言われます。確かに、担い手が減っているのは事実です。しかし、私は、守ることばかり考えていては、技術そのものが廃れてしまうと思うんです。若い人が興味を持つような新しいデザインを取り入れる。そうして初めて、伝統は次の世代に届くのではないでしょうか。もちろん、変えてはいけない部分は変えません。それを見極めるのが、私たち職人の仕事だと思っています。"]],
+        q: "この人は、伝統工芸の継承についてどう考えていますか。",
+        o: ["新しい要素を取り入れることが、継承につながる","昔ながらのやり方を厳格に守ることが最も重要だ","後継者不足は、それほど大きな問題ではない"],
+        e: "'守るだけでは廃れる'며 새 디자인 도입이 계승으로 이어진다는 주장. 바꾸면 안 되는 부분은 지킨다는 단서는 있으나 중심 주장은 아님." },
+      { lines: [["F","複数の作業を同時にこなせる人は優秀だと考えられがちです。しかし、研究によれば、人間の脳は、実際には二つの作業を同時に処理しているわけではなく、素早く切り替えているにすぎません。その切り替えのたびに、集中力は少しずつ失われ、結果として、一つずつ取り組むよりも、かえって効率が落ちることがわかっています。「ながら作業」は、時間の節約になっているようで、実はそうではないのです。"]],
+        q: "この話の内容として、最も適切なものはどれですか。",
+        o: ["複数の作業を同時に進めると、効率が下がることがある","人間の脳は、二つの作業を同時に処理できる","作業を切り替えると、集中力が高まる"],
+        e: "뇌는 동시 처리가 아니라 빠른 전환일 뿐이며, 전환할 때마다 집중력이 떨어져 효율이 낮아진다." },
+      { lines: [["M","最近、インターネットで「初回無料」をうたう定期購入のトラブルが増えています。申し込みの画面には、二回目以降の料金が目立たない小さな字で書かれていることが多く、気づかないまま契約してしまう人があとを絶ちません。業者を責めるのは簡単ですが、まず私たち自身ができることがあります。購入のボタンを押す前に、契約の条件を最後まで確認すること。これが、被害を防ぐ第一歩です。"]],
+        q: "話し手が最も伝えたいことは何ですか。",
+        o: ["申し込む前に、契約の条件をよく確認すること","「初回無料」のサービスは利用しないこと","小さな字を大きくするよう業者に求めること"],
+        e: "마지막의 '구매 버튼을 누르기 전에 계약 조건을 끝까지 확인'이 핵심 메시지." },
+      { lines: [["F","今年の新人研修、オンラインと対面、どちらにするか決まりました？"],["M","部長は、費用の面からオンラインを推しているんだけど、新人の離職率を考えると、対面で顔を合わせる機会を増やしたほうがいいという意見も出ていてね。"],["F","確かに、同期と関係を築けないまま辞めてしまうケースが多いですよね。"],["M","うん。だから、基本はオンラインにして、最初の一週間と最後の一週間だけ対面にする案を、僕から提案してみようと思ってるんだ。"]],
+        q: "男の人は、新人研修についてどうしようと考えていますか。",
+        o: ["オンラインを中心に、一部だけ対面で行う案を出す","すべて対面で行うよう、部長に求める","費用を抑えるため、すべてオンラインにする"],
+        e: "비용(온라인)과 이직률(대면)을 절충해 기본은 온라인, 처음과 마지막 1주만 대면으로 제안하려 함." },
+      { lines: [["F","人口が減り続けるこの町では、空き家を取り壊すのではなく、活用する道を探ってきました。きっかけは、都会から移住してきた若者が、古い民家をカフェに改装したことです。それが評判を呼び、周辺にも新しい店が増えていきました。行政は、改装費の一部を補助する制度を設けて、この流れを後押ししています。今では、この町を訪れる観光客は、五年前の三倍に増えました。"]],
+        q: "この町の取り組みについて、正しいものはどれですか。",
+        o: ["空き家を活用したことが、人を呼び込むことにつながった","行政の主導で、空き家をすべて取り壊した","移住者が減って、観光客も減った"],
+        e: "빈집을 헐지 않고 활용(카페 개조) → 가게 증가 → 행정 보조 → 관광객 3배." }
+    ]
+  },
+  { title: "問題4", cat: "listen", label: "即時応答", type: "resp",
+    inst: "問題4では、問題用紙に何も印刷されていません。まず文を聞いてください。それから、それに対する返事を聞いて、1から3の中から、最もよいものを一つ選んでください。",
+    ko: "문제지에는 아무것도 인쇄되어 있지 않습니다. 짧은 말을 듣고, 그에 대한 가장 알맞은 응답을 1~3 중에서 고르세요.",
+    items: [
+      { lines: [["F","先方からの返事がまだ来ていないんですが、もう少し待ってみたほうがいいでしょうか。"]],
+        o: ["そうだね、明日いっぱいは様子を見よう。","そうだね、もう返事をもらったよ。","そうだね、お待たせして悪かったね。"],
+        e: "'기다려야 할지' 묻는 질문에 기한을 정해 답한다. 2번은 모순, 3번은 상황에 맞지 않음." },
+      { lines: [["M","例の件、ご検討いただけましたでしょうか。"]],
+        o: ["申し訳ありません、まだ結論が出ておりませんで。","はい、検討していただいて恐縮です。","いいえ、検討なさったほうがよろしいかと存じます。"],
+        e: "검토 여부를 묻는 말에 '아직 결론이 안 났다'고 사과하며 답하는 것이 자연스럽다. 2·3번은 경어 방향이 어긋남." },
+      { lines: [["M","来週の土曜、手伝いに来てもらえないかな。"]],
+        o: ["あいにく、その日はちょっと難しいかもしれません。","ええ、手伝っていただけて助かります。","いえ、来ていただけると思いますよ。"],
+        e: "「ちょっと難しいかもしれません」은 완곡한 거절. 2·3번은 부탁받은 쪽의 말이 아님." },
+      { lines: [["F","この企画、もう少し練り直す余地がありそうですね。"]],
+        o: ["ええ、特にコスト面は見直したほうがよさそうです。","ええ、もうこのまま進めるしかないですね。","ええ、練り直していただいてありがとうございます。"],
+        e: "'다듬을 여지가 있다'에 동의하며 구체적 부분을 덧붙이는 응답." },
+      { lines: [["M","部長は何時ごろお戻りになりますか。"]],
+        o: ["四時ごろには戻られると伺っております。","四時ごろには戻らせていただきます。","四時ごろにお戻りになりましょう。"],
+        e: "윗사람(부장)의 행동은 존경어 戻られる, 들은 정보는 겸양어 伺っております. 2번은 자기 행동의 표현, 3번은 부자연스러움." },
+      { lines: [["F","来月のイベントの司会、お願いできませんか。"]],
+        o: ["お引き受けしたいのはやまやまですが、その日は先約がありまして。","ぜひ、司会をお願いしたいところです。","司会なら、もう済ませていただきました。"],
+        e: "〜たいのはやまやまですが는 '하고는 싶지만'이라는 정중한 거절. 2번은 역할이 뒤바뀜." },
+      { lines: [["M","あの店、料理はおいしいんだけど、サービスがいまひとつなんだよね。"]],
+        o: ["へえ、じゃあ、料理が目当てなら行く価値はあるね。","へえ、サービスがいいなんて、いい店だね。","へえ、料理がまずいのに、人気なんだ。"],
+        e: "料理は良いがサービスは今ひとつ → 요리 목적이면 갈 만하다. 나머지는 내용이 반대." },
+      { lines: [["F","先日は、お忙しいところご足労いただき、ありがとうございました。"]],
+        o: ["いえ、こちらこそ、貴重なお話を伺えて勉強になりました。","いえ、ご足労をおかけして申し訳ありません。","いえ、ぜひまたいらっしゃってください。"],
+        e: "방문해 준 데 대한 감사에는 「こちらこそ」로 답. 2·3번은 초대한 쪽이 할 말." },
+      { lines: [["M","彼があんなミスをするなんて、信じられないよ。"]],
+        o: ["ほんとね。普段はあんなに慎重なのに。","ほんとね。いつもミスばかりだからね。","そうね、信じてあげたらいいのに。"],
+        e: "'信じられない'에 공감하는 응답. 2번은 의미가 모순됨." },
+      { lines: [["F","この資料、今日中に仕上げるのは無理がありますよね。"]],
+        o: ["そうだね。明日の朝まで延ばしてもらえるか聞いてみよう。","そうだね。今日中に仕上げられるから、安心して。","そうだね。無理がないから、やってみよう。"],
+        e: "'無理がある'에 동의하고 대안을 제시. 2·3번은 '무리'를 부정해 모순." },
+      { lines: [["M","田中さんが辞めるなんて、寝耳に水だったよ。"]],
+        o: ["私もよ。そんな素振りは全然なかったのにね。","私は、前から知っていたから驚かなかったよ。","そう、ずっと前から話は聞いていたんだね。"],
+        e: "寝耳に水는 '청천벽력, 전혀 예상 못 함'. 공감하는 1번이 정답." },
+      { lines: [["F","今回の件、責任は私にあります。"]],
+        o: ["いや、君一人のせいじゃないよ。みんなで確認すべきだったんだ。","ありがとう、責任を感じてくれて助かるよ。","そう、責任を感じていないんだね。"],
+        e: "책임을 인정하는 말에 상대를 감싸는 답. 3번은 내용이 모순." },
+      { lines: [["M","この件につきましては、後日改めてご連絡させていただきます。"]],
+        o: ["承知いたしました。お待ちしております。","承知いたしました。では、今日中にお電話します。","ご連絡くださって、ありがとうございました。"],
+        e: "'후일 연락하겠다'에는 '기다리겠다'. 2번은 시점이 맞지 않고, 3번은 이미 연락받은 것처럼 말함." },
+      { lines: [["M","試験に落ちたからといって、あきらめるのはまだ早いよ。"]],
+        o: ["そうだね。もう一度挑戦してみる。","そうだね。落ちたから、あきらめるしかないね。","そうだね。試験に受かったから、挑戦してみる。"],
+        e: "〜からといって〜（ない）: 격려에 수긍하며 재도전 의사를 밝힘." }
+    ]
+  },
+  { title: "問題5", cat: "listen", label: "統合理解", type: "integrated",
+    inst: "問題5では、長めの話を聞きます。この問題には練習はありません。問題用紙にメモをとってもかまいません。まず話を聞いてください。それから質問を聞いて、問題用紙の1から4の中から、最もよいものを一つ選んでください。",
+    ko: "긴 대화를 듣습니다. 메모해도 됩니다. 대화를 듣고 질문을 들은 뒤, 1~4 중에서 가장 알맞은 것을 고르세요.",
+    items: [
+      { lead: "会社で、女の人と男の人が新しいオフィスの候補について話しています。",
+        lines: [["F","新しいオフィスの候補を四つに絞りました。Aビルは駅から徒歩五分で、賃料は月八十万円、広さは百五十平米、築十年です。Bビルは徒歩十分で六十万円、広さは二百平米です。"],["F","Cビルは徒歩三分と便利ですが、賃料が月百二十万円。Dビルは賃料が四十万円と安い代わりに、駅から徒歩十五分かかります。"],["M","賃料の上限は百万円だったよね。じゃあ、Cは外れるな。Dも、駅から遠すぎて、社員が反対するだろう。"],["F","ええ。残るのはAとBですが、社員四十人分の席を確保するなら、百八十平米は欲しいところです。"],["M","そうなると、Bだね。"],["F","ただ、部長が先ほど、在宅勤務を併用するから席は全員分なくていい、百三十平米あれば十分だとおっしゃっていました。"],["M","そうか。それなら、広さは問題なくなるね。あとは建物の安全性だけど、Bは築四十年だったよね。"],["F","はい。耐震工事がまだ済んでいないそうです。"],["M","それは避けたいな。じゃあ、あとは決まりだね。"]],
+        q: "二人は、どのビルに決めますか。",
+        o: ["Aビル","Bビル","Cビル","Dビル"],
+        e: "C는 임대료 초과, D는 역에서 멀다. B는 넓이 때문에 유력했으나 부장 발언으로 넓이 조건이 완화되고, B는 내진 공사 미완료로 제외 → A." },
+      { lead: "大学で、先生と女の学生が、研究発表をする学会について話しています。",
+        lines: [["M","今年の発表先、四つの学会が候補だね。春の国際学会は、締め切りが来週だけど、旅費が学科から出ないよ。"],["F","海外は難しいです。秋の全国大会は、締め切りに余裕がありますが、発表がポスターだけなんです。"],["M","口頭発表の経験を積みたいんだったよね。"],["F","はい。それと、関西の地方大会は、口頭発表ができて、旅費も学内の補助が出ます。ただ、開催日が就職活動の説明会と重なりそうで。"],["M","開催日はいつ？"],["F","七月の第二週です。説明会は、第三週に変更になったと、さっき連絡がありました。"],["M","じゃあ、重ならないね。もう一つの、オンライン開催の研究会はどう？"],["F","参加費は無料ですが、審査に三か月かかるそうで、卒業研究の提出に間に合いません。"],["M","そうか。それなら、迷うことはないね。"]],
+        q: "女の学生は、どの学会で発表することにしましたか。",
+        o: ["関西の地方大会","春の国際学会","秋の全国大会","オンライン研究会"],
+        e: "국제학회는 여비 자비, 전국대회는 포스터 발표뿐, 온라인은 심사가 늦어 졸업연구에 못 맞춤. 지방대회는 구두발표·보조금 가능하고 일정 겹침도 해소됨." },
+      { lead: "会社で、男の人と女の人が取引先との会食の店について話しています。",
+        lines: [["F","来週の会食の店ですが、候補を四つ挙げてみました。"],["M","取引先が八名で、うちが二名だから、全部で十名だね。個室は必須だ。"],["F","ええ。「葵」は個室があって十二名まで入れますが、コースが一人一万二千円からです。「松風」は、個室が八名までしか入れません。「瀬戸」は十二名の個室があって、一人七千円のコースがあります。「かもめ」は個室はありませんが、料理は一番評判がいいです。"],["M","予算は一人九千円までだったな。「葵」は無理か。"],["F","そうですね。ただ、「瀬戸」は海鮮が中心なんですが、先方の部長が、貝類が食べられないと伺ったことがあって。"],["M","それは気になるね。コースの内容は変えてもらえるの？"],["F","確認したところ、事前にお伝えすれば、貝類を抜いてくださるそうです。"],["M","それなら大丈夫だね。「かもめ」は個室がないから外して。じゃあ、そこで予約しておいて。"]],
+        q: "二人は、どの店を予約しますか。",
+        o: ["瀬戸","葵","松風","かもめ"],
+        e: "10명이라 개인실 필수 → 松風(8명까지)·かもめ(개인실 없음) 제외, 葵는 예산 초과. 瀬戸는 조개류를 빼 줄 수 있어 해결." },
+      { lead: "会社で、男の人と女の人が出張の移動手段について話しています。",
+        lines: [["M","来週の大阪出張なんですが、移動手段をどうしましょうか。九時には会場に着いていないといけません。"],["F","新幹線だと、朝六時台の始発に乗れば間に合いますね。費用は往復で三万円ほどです。"],["M","飛行機は？"],["F","往復四万円で、さらに高くなりますし、空港から会場まで時間もかかります。夜行バスは往復一万円と格安ですが、朝着いてすぐ商談というのは、体力的に厳しいですね。"],["M","車で行くのはどうかな。展示用のサンプルが大きな箱で五個もあるから、運ぶのが楽だと思うんだ。"],["F","高速代とガソリン代で一万五千円くらいですが、片道六時間はかかります。前日の夜に出発することになりますよ。"],["M","前日の夜に出るのか……。それだと、宿泊費が別にかかるな。"],["F","ええ、結局、四万円近くになってしまいます。それなら、新幹線で行って、サンプルは前日に宅配便で会場に送ればいいのでは。送料は五千円ほどですし。"],["M","そうか。それなら、新幹線が一番確実だね。"]],
+        q: "二人は、どの手段で行くことにしましたか。",
+        o: ["新幹線","飛行機","夜行バス","車"],
+        e: "야간버스는 체력상 제외, 비행기는 비쌈. 차는 숙박비 포함 4만 엔 가까이 되어, 샘플을 택배로 보내는 신칸센(약 3만 5천 엔)으로 결정." }
+    ]
+  }
+];
+
+/* N2 / N1: 조각(frag)들을 실제 시험 구조(2교시)로 조립 */
+if (typeof FRAG_N2_LANG !== "undefined" && typeof FRAG_N2_READ !== "undefined" && typeof FRAG_N2_LISTEN !== "undefined") {
+  var EXAM_N2 = {
+    title: "JLPT N2 実戦模擬試験",
+    sections: [
+      { id: "gr", name: "言語知識（文字・語彙・文法）・読解", ko: "언어지식(문자·어휘·문법)·독해", minutes: 105, kind: "paper",
+        intro: ["これから、言語知識（文字・語彙・文法）・読解の試験を始めます。", "試験時間は105分です。", "解答は、解答用紙にマークしてください。"],
+        groups: FRAG_N2_LANG.concat(FRAG_N2_READ) },
+      { id: "listen", name: "聴解", ko: "청해", minutes: 50, kind: "listen",
+        intro: ["これから、聴解の試験を始めます。", "音声は、問題ごとに一度だけ流れます。（練習モードでは何度でも聞けます）", "選んだ答えは、解答用紙にマークしてください。"],
+        groups: FRAG_N2_LISTEN }
+    ]
+  };
+}
+if (typeof FRAG_N1_LANG !== "undefined" && typeof FRAG_N1_READ !== "undefined" && typeof FRAG_N1_LISTEN !== "undefined") {
+  var EXAM_N1 = {
+    title: "JLPT N1 実戦模擬試験",
+    sections: [
+      { id: "gr", name: "言語知識（文字・語彙・文法）・読解", ko: "언어지식(문자·어휘·문법)·독해", minutes: 110, kind: "paper",
+        intro: ["これから、言語知識（文字・語彙・文法）・読解の試験を始めます。", "試験時間は110分です。", "解答は、解答用紙にマークしてください。"],
+        groups: FRAG_N1_LANG.concat(FRAG_N1_READ) },
+      { id: "listen", name: "聴解", ko: "청해", minutes: 60, kind: "listen",
+        intro: ["これから、聴解の試験を始めます。", "音声は、問題ごとに一度だけ流れます。（練習モードでは何度でも聞けます）", "選んだ答えは、解答用紙にマークしてください。"],
+        groups: FRAG_N1_LISTEN }
+    ]
+  };
+}
+
+</script>
+<script>
+(function () {
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const SPK = { F: "女", M: "男" };
+const HIST_KEY = "jlpt-mock-history-v2";
+
+let LV = "N3";              // 현재 선택한 급수
+const LEVELS = {
+  N3: { exam: EXAM_N3, pass: 95, min: 19, parts: [
+    { label: "言語知識（文字・語彙・文法）", max: 60, cats: ["lang"] },
+    { label: "読解", max: 60, cats: ["read"] },
+    { label: "聴解", max: 60, cats: ["listen"] } ] },
+  N2: { exam: typeof EXAM_N2 !== "undefined" ? EXAM_N2 : null, pass: 90, min: 19, parts: [
+    { label: "言語知識（文字・語彙・文法）・読解", max: 120, cats: ["lang", "read"] },
+    { label: "聴解", max: 60, cats: ["listen"] } ] },
+  N1: { exam: typeof EXAM_N1 !== "undefined" ? EXAM_N1 : null, pass: 100, min: 19, parts: [
+    { label: "言語知識（文字・語彙・文法）・読解", max: 120, cats: ["lang", "read"] },
+    { label: "聴解", max: 60, cats: ["listen"] } ] }
+};
+let X = null;               // 시작할 때 선택지를 섞어 만든 시험 데이터
+let S = null;               // 진행 상태
+
+/* ---------------- 유틸 ---------------- */
+function shuffleItem(it) {
+  const c = it.o[0];
+  for (let i = it.o.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [it.o[i], it.o[j]] = [it.o[j], it.o[i]];
+  }
+  it.a = it.o.indexOf(c);
+}
+function buildExam() {
+  const ex = JSON.parse(JSON.stringify(LEVELS[LV].exam));
+  ex.sections.forEach((sec, si) => {
+    sec.qs = [];
+    sec.groups.forEach((g, gi) => {
+      const blocks = g.blocks || [{ kind: "listen", items: g.items }];
+      blocks.forEach((b, bi) => {
+        b.items.forEach(it => {
+          if (b.kind === "sort") it.a = it.order[it.star];
+          else shuffleItem(it);
+          it.num = sec.qs.length + 1;
+          it.gi = gi; it.bi = bi; it.si = si;
+          it.type = g.type || b.kind;
+          sec.qs.push({ it, g, cat: g.cat, num: it.num });
+        });
+      });
+    });
+  });
+  return ex;
+}
+const fmt = s => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+const br = s => String(s).replace(/\n/g, "<br>");
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(toast.id); toast.id = setTimeout(() => t.classList.remove("on"), 3200);
+}
+function dialog(html, buttons) {
+  const m = $("#modal"), d = $("#dlg");
+  d.innerHTML = html + '<div class="row" style="justify-content:flex-end" id="dbtn"></div>';
+  buttons.forEach(b => {
+    const el = document.createElement("button");
+    el.className = "btn" + (b.primary ? " primary" : ""); el.textContent = b.label;
+    el.onclick = () => { m.classList.remove("on"); b.fn && b.fn(); };
+    $("#dbtn", d).appendChild(el);
+  });
+  m.classList.add("on");
+}
+function show(id) {
+  $$(".screen").forEach(s => s.classList.toggle("on", s.id === id));
+  window.scrollTo(0, 0);
+}
+const curSec = () => X.sections[S.plan[S.pi]];
+
+/* ---------------- 음성 합성 ---------------- */
+const TTS = {
+  voices: [], token: 0,
+  init() {
+    if (!("speechSynthesis" in window)) return;
+    const load = () => {
+      this.voices = speechSynthesis.getVoices().filter(v => /^ja/i.test(v.lang));
+      const v = this.voices;
+      this.vF = v.find(x => /kyoko|haruka|nanami|ayumi|mizuki|o-ren|sayaka|female|女性/i.test(x.name)) || v[0];
+      this.vM = v.find(x => /otoya|ichiro|keita|takeru|daichi|hattori|(^|\W)male|男性/i.test(x.name) && !/female/i.test(x.name))
+             || v.find(x => x !== this.vF) || this.vF;
+      this.same = this.vM === this.vF;
+    };
+    load();
+    speechSynthesis.onvoiceschanged = load;
+  },
+  ok() { return "speechSynthesis" in window; },
+  hasJa() { return this.voices.length > 0; },
+  stop() { this.token++; if (this.ok()) speechSynthesis.cancel(); },
+  speak(sp, text) {
+    return new Promise(res => {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "ja-JP";
+      const v = sp === "M" ? this.vM : this.vF;
+      if (v) u.voice = v;
+      if (sp === "F") { u.pitch = this.same ? 1.3 : 1.05; u.rate = 0.92; }
+      else if (sp === "M") { u.pitch = this.same ? 0.7 : 1; u.rate = 0.9; }
+      else { u.pitch = 1; u.rate = 0.95; }
+      let done = false;
+      const fin = () => { if (!done) { done = true; res(); } };
+      u.onend = fin; u.onerror = fin;
+      setTimeout(fin, Math.max(5000, text.length * 650));
+      speechSynthesis.speak(u);
+    });
+  },
+  async run(seq, onEnd) {
+    const my = ++this.token;
+    if (this.ok()) speechSynthesis.cancel();
+    for (const s of seq) {
+      if (my !== this.token) return;
+      if (s.pause) await new Promise(r => setTimeout(r, s.pause));
+      else await this.speak(s.sp, s.t);
+    }
+    if (my === this.token) onEnd && onEnd();
+  }
+};
+
+function buildSeq(it) {
+  const q = [];
+  const N = t => q.push({ sp: "N", t });
+  const P = ms => q.push({ pause: ms });
+  const opts = () => it.o.forEach((t, i) => { N((i + 1) + "。"); N(t); P(600); });
+  N(it.num + "番。"); P(700);
+  const lines = () => it.lines.forEach(l => { q.push({ sp: l[0], t: l[1] }); P(450); });
+  switch (it.type) {
+    case "task": case "point": case "integrated":
+      N(it.lead); P(500); N(it.q); P(900); lines(); P(1000); N(it.q); break;
+    case "summary":
+      lines(); P(1000); N(it.q); P(600); opts(); break;
+    case "utter":
+      N(it.sit); P(700); opts(); break;
+    case "resp":
+      lines(); P(900); opts(); break;
+  }
+  return q;
+}
+function transcript(it) {
+  let s = "";
+  if (it.lead) s += it.lead + "\n";
+  if (it.sit) s += "【場面】" + it.sit + "\n";
+  if (it.lines) s += it.lines.map(l => SPK[l[0]] + "：" + l[1]).join("\n") + "\n";
+  if (it.q) s += "質問：" + it.q + "\n";
+  if (it.type === "summary" || it.type === "utter" || it.type === "resp")
+    s += it.o.map((t, i) => (i + 1) + ". " + t).join("\n");
+  return s.trim();
+}
+
+/* ---------------- 렌더링 (문제지·리뷰 공용) ---------------- */
+function optHTML(sec, it, review) {
+  const my = S.ans[sec.id][it.num - 1];
+  return '<div class="opts">' + it.o.map((t, i) => {
+    let c = "opt";
+    if (review) { if (i === it.a) c += " correct"; else if (i === my) c += " wrong"; }
+    else if (i === my) c += " sel";
+    return '<button type="button" class="' + c + '" data-n="' + it.num + '" data-i="' + i + '"' + (review ? " disabled" : "") + '><span class="ob">' + (i + 1) + '</span><span class="ot">' + t + '</span></button>';
+  }).join("") + "</div>";
+}
+function expHTML(sec, it, review) {
+  if (!review) return "";
+  const my = S.ans[sec.id][it.num - 1];
+  const ok = my === it.a;
+  return '<div class="exp"><b class="' + (ok ? "ok" : "ng") + '">' + (ok ? "정답" : (my < 0 ? "미응답" : "오답")) + '</b> · 정답 ' + (it.a + 1) + '번' + (my >= 0 && !ok ? " · 내 답 " + (my + 1) + "번" : "") + '<br>' + it.e + '</div>';
+}
+function itemHTML(sec, it, blk, review) {
+  const id = ' id="q' + it.num + '"';
+  if (blk.kind === "sort") {
+    const slots = [0, 1, 2, 3].map(k => '<span class="slot' + (k === it.star ? " star" : "") + '">' + (k === it.star ? "★" : "") + "</span>").join("");
+    const opts = '<div class="opts">' + it.words.map((t, i) => {
+      const my = S.ans[sec.id][it.num - 1]; let c = "opt";
+      if (review) { if (i === it.a) c += " correct"; else if (i === my) c += " wrong"; } else if (i === my) c += " sel";
+      return '<button type="button" class="' + c + '" data-n="' + it.num + '" data-i="' + i + '"' + (review ? " disabled" : "") + '><span class="ob">' + (i + 1) + '</span><span class="ot">' + t + "</span></button>";
+    }).join("") + "</div>";
+    return '<div class="q"' + id + '><div class="qrow"><span class="qn">' + it.num + '</span><div class="stem">' + it.pre + " " + slots + " " + it.post + "</div></div>" + opts + expHTML(sec, it, review) + "</div>";
+  }
+  const stem = blk.word ? '<span class="word">' + it.q + "</span>" : (it.q ? br(it.q) : "");
+  if (blk.kind === "cloze") {
+    return '<div class="q"' + id + '><div class="qrow"><span class="qn">' + it.num + '</span><div class="stem">' + (blk.word ? "" : '<span class="blank">' + it.num + "</span>") + "</div></div>" + optHTML(sec, it, review) + expHTML(sec, it, review) + "</div>";
+  }
+  return '<div class="q"' + id + '><div class="qrow"><span class="qn">' + it.num + '</span><div class="stem">' + stem + "</div></div>" + optHTML(sec, it, review) + expHTML(sec, it, review) + "</div>";
+}
+function paperHTML(sec, review) {
+  let h = "", lastPart = "";
+  sec.groups.forEach(g => {
+    if (g.part && g.part !== lastPart) { h += '<div class="part">' + g.part + "</div>"; lastPart = g.part; }
+    h += '<div class="mon">' + g.title + "</div>";
+    h += '<p class="inst">' + g.inst + "<small>" + g.ko + "</small></p>";
+    g.blocks.forEach(b => {
+      if (b.kind === "passage") h += '<div class="passage">' + (b.label ? '<span class="pl">' + b.label + "</span>" : "") + br(b.text) + "</div>";
+      if (b.kind === "info") h += b.html;
+      if (b.kind === "cloze") {
+        const base = b.items[0].num;
+        h += '<div class="passage">' + br(b.text).replace(/［([１-５])］/g, (m, d) => '<span class="blank">' + (base + d.charCodeAt(0) - 0xFF11) + "</span>") + "</div>";
+      }
+      b.items.forEach(it => { h += itemHTML(sec, it, b, review); });
+    });
+  });
+  return h;
+}
+function sheetHTML(sec) {
+  let h = '<h3>解 答 用 紙</h3><div class="cnt" id="cnt"></div>';
+  let last = "";
+  sec.qs.forEach(({ it, g }) => {
+    if (g.title !== last) { h += '<div class="sec-t">' + g.title + "</div>"; last = g.title; }
+    const n = it.num, my = S.ans[sec.id][n - 1], k = it.o ? it.o.length : it.words.length;
+    h += '<div class="sr"><button class="sn" data-goto="' + n + '">' + n + "</button>";
+    for (let i = 0; i < k; i++) h += '<button type="button" class="sb' + (i === my ? " sel" : "") + '" data-n="' + n + '" data-i="' + i + '" aria-label="' + n + "番 " + (i + 1) + '">' + (i + 1) + "</button>";
+    h += "</div>";
+  });
+  return h;
+}
+function updateCount() {
+  const sec = curSec(), a = S.ans[sec.id], done = a.filter(v => v >= 0).length;
+  const c = $("#cnt"); if (c) c.textContent = "解答済み " + done + " / " + a.length;
+}
+function setAns(n, i) {
+  const sec = curSec(), a = S.ans[sec.id];
+  a[n - 1] = a[n - 1] === i ? -1 : i;
+  $$('[data-n="' + n + '"][data-i]').forEach(b => b.classList.toggle("sel", +b.dataset.i === a[n - 1]));
+  updateCount();
+  if (sec.kind === "listen") renderProgress();
+}
+
+/* ---------------- 진행 흐름 ---------------- */
+function startExam(plan) {
+  TTS.stop();
+  X = buildExam();
+  const mode = $('input[name="mode"]:checked').value;
+  S = { mode, lv: LV, plan, pi: 0, ans: {}, L: { i: 0, played: {}, shown: {} } };
+  X.sections.forEach(sec => { S.ans[sec.id] = sec.qs.map(() => -1); });
+  showIntro();
+}
+function showIntro() {
+  const sec = curSec();
+  const nQ = sec.qs.length;
+  const isL = sec.kind === "listen";
+  $("#introCard").innerHTML =
+    '<span class="chip">' + (S.pi + 1) + " / " + S.plan.length + " · " + LV + " · " + (S.mode === "real" ? "実戦モード" : "練習モード") + "</span>" +
+    "<h2>" + sec.name + "</h2>" +
+    '<div class="jp">' + sec.intro.map(t => "<p>" + t + "</p>").join("") + "</div>" +
+    "<ul><li>" + sec.ko + " · " + nQ + "문항 · " + (isL ? "음성 길이에 맞춰 진행 (경과 시간 표시)" : (S.mode === "real" ? "제한 시간 " + sec.minutes + "분 (끝나면 자동 제출)" : "연습 모드: 시간 제한 없음")) + "</li>" +
+    "<li>선택지를 누르면 오른쪽 해답용지(마크시트)에 같이 표시됩니다. 같은 번호를 다시 누르면 해제됩니다.</li>" +
+    (isL ? "<li>" + (S.mode === "real" ? "음성은 문제당 1회만 재생되고, 한 번 넘어가면 앞 문제로 돌아갈 수 없습니다." : "연습 모드에서는 음성을 반복 재생하고 스크립트를 볼 수 있습니다.") + " 소리가 나오는 환경에서 진행하세요.</li>" : "") +
+    "</ul>" +
+    '<div class="row"><button class="btn primary big" id="beginBtn">' + (isL ? "聴解を始める" : "試験を開始する") + '</button><button class="btn" id="quitBtn">처음으로</button></div>';
+  show("s-intro");
+  $("#beginBtn").onclick = beginSection;
+  $("#quitBtn").onclick = () => { TTS.stop(); show("s-start"); renderStart(); };
+}
+function beginSection() {
+  const sec = curSec();
+  show("s-exam");
+  $$("#s-exam .lv").forEach(e => { e.textContent = LV; });
+  $("#hName").textContent = sec.name; $("#hKo").textContent = sec.ko;
+  $("#sheet").innerHTML = sheetHTML(sec);
+  $("#sheet").classList.toggle("ro", sec.kind === "listen");
+  $("#sheet").classList.remove("open");
+  $("#paper").style.display = sec.kind === "listen" ? "none" : "block";
+  $("#listenHost").style.display = sec.kind === "listen" ? "block" : "none";
+  if (sec.kind === "listen") { S.L = { i: 0, played: {}, shown: {} }; renderListen(); }
+  else $("#paper").innerHTML = paperHTML(sec, false);
+  updateCount();
+  startTimer(sec);
+}
+function startTimer(sec) {
+  clearInterval(S.tid);
+  const total = sec.minutes * 60, t0 = Date.now();
+  const countdown = S.mode === "real" && sec.kind !== "listen";
+  $("#tml").textContent = countdown ? "残り時間" : "経過時間";
+  const tick = () => {
+    const el = Math.floor((Date.now() - t0) / 1000);
+    const v = countdown ? Math.max(0, total - el) : el;
+    const b = $("#tm"); b.textContent = fmt(v);
+    b.classList.toggle("warn", countdown && v <= 300);
+    if (countdown && v === 0) { clearInterval(S.tid); toast("時間です。この科目を自動で提出しました。"); finishSection(); }
+  };
+  tick(); S.tid = setInterval(tick, 500);
+}
+function finishSection() {
+  clearInterval(S.tid); TTS.stop();
+  S.pi++;
+  if (S.pi < S.plan.length) showIntro(); else showResult();
+}
+function askFinish() {
+  const sec = curSec(), un = S.ans[sec.id].filter(v => v < 0).length;
+  dialog("<h3>" + sec.name + "を終了しますか。</h3><p class='note'>" + (un ? "未解答が " + un + "問 あります。" : "すべての問題に解答しています。") + " 終了すると、この科目には戻れません。</p>",
+    [{ label: "続ける" }, { label: "終了する", primary: true, fn: finishSection }]);
+}
+
+/* ---------------- 청해 ---------------- */
+function renderProgress() {
+  const sec = curSec(), box = $("#lprog"); if (!box) return;
+  box.innerHTML = sec.qs.map((q, i) => '<i class="' + (i === S.L.i ? "cur" : (S.ans[sec.id][i] >= 0 ? "done" : "")) + '"></i>').join("");
+}
+function renderListen() {
+  const sec = curSec(), L = S.L, q = sec.qs[L.i], it = q.it, g = q.g, n = it.num;
+  const first = !sec.qs[L.i - 1] || sec.qs[L.i - 1].g !== g;
+  const practice = S.mode === "practice";
+  const numOpts = it.type === "summary" || it.type === "resp" || it.type === "utter";
+  let h = '<div class="lcard"><div class="lprog" id="lprog"></div>';
+  if (first) h += '<div class="linst"><b>' + g.title + "　" + g.label + "</b><br>" + g.inst + "<small>" + g.ko + "</small></div>";
+  h += '<div class="lnum">' + n + "<small>/ " + sec.qs.length + "</small></div>";
+  if (it.type === "utter") h += '<div class="scene"><b>場面</b>' + it.sit + "</div>";
+  h += '<div class="audio" id="audio"><button class="btn primary" id="playBtn">▶ 再生</button><div class="wave"><i></i><i></i><i></i><i></i><i></i></div><span class="astate" id="astate"></span></div>';
+  if (numOpts) {
+    h += '<div class="nums">' + it.o.map((t, i) => '<button type="button" class="opt' + (S.ans[sec.id][n - 1] === i ? " sel" : "") + '" data-n="' + n + '" data-i="' + i + '"><span class="ob">' + (i + 1) + "</span>" + (i + 1) + "</button>").join("") + "</div>";
+  } else {
+    h += optHTML(sec, it, false);
+  }
+  h += '<div id="scr"></div>';
+  h += '<div class="lfoot"><div class="row">' + (practice || !TTS.hasJa() ? '<button class="btn" id="scrBtn">スクリプトを表示</button>' : "") + '</div><button class="btn primary big" id="nextBtn">' + (L.i === sec.qs.length - 1 ? "解答を終了する" : "次の問題へ") + "</button></div></div>";
+  $("#listenHost").innerHTML = h;
+  renderProgress();
+  $("#nextBtn").onclick = () => {
+    TTS.stop();
+    if (L.i === sec.qs.length - 1) askFinish(); else { L.i++; renderListen(); }
+  };
+  const sb = $("#scrBtn");
+  if (sb) sb.onclick = () => { $("#scr").innerHTML = '<div class="script jp">' + br(transcript(it)) + "</div>"; };
+  $("#playBtn").onclick = () => playCurrent();
+  if (!TTS.ok()) {
+    $("#astate").textContent = "このブラウザは音声再生に対応していません。スクリプトを読んで解答してください。";
+    $("#playBtn").disabled = true;
+    $("#scr").innerHTML = '<div class="script jp">' + br(transcript(it)) + "</div>";
+  } else if (!L.played[n] || practice) {
+    playCurrent(true);
+  } else {
+    lockPlay("再生済み");
+  }
+}
+function lockPlay(msg) { const b = $("#playBtn"); if (b) { b.disabled = true; } const s = $("#astate"); if (s) s.textContent = msg; }
+function playCurrent(auto) {
+  const sec = curSec(), it = sec.qs[S.L.i].it, n = it.num, practice = S.mode === "practice";
+  if (!practice && S.L.played[n] && !auto) return;
+  if (!practice && S.L.played[n]) return;
+  S.L.played[n] = true;
+  const a = $("#audio"); a.classList.add("on");
+  $("#astate").textContent = "再生中…";
+  if (!practice) $("#playBtn").disabled = true;
+  TTS.run(buildSeq(it), () => {
+    const au = $("#audio"); if (!au) return;
+    au.classList.remove("on");
+    $("#astate").textContent = practice ? "再生が終わりました。もう一度聞けます。" : "再生が終わりました。答えを選んでください。";
+    if (practice) { const pb = $("#playBtn"); if (pb) { pb.disabled = false; pb.textContent = "▶ もう一度"; } }
+  });
+}
+
+/* ---------------- 결과 ---------------- */
+function calc() {
+  const L = LEVELS[LV];
+  const cat = { lang: [0, 0], read: [0, 0], listen: [0, 0] };
+  const groups = [];
+  S.plan.forEach(si => {
+    const sec = X.sections[si], a = S.ans[sec.id];
+    const gm = {};
+    sec.qs.forEach(({ it, g, cat: c }) => {
+      const ok = a[it.num - 1] === it.a;
+      cat[c][1]++; if (ok) cat[c][0]++;
+      const key = g.title;
+      gm[key] = gm[key] || { sec: g.part || sec.name, title: g.title, label: g.label, c: 0, n: 0 };
+      gm[key].n++; if (ok) gm[key].c++;
+    });
+    Object.values(gm).forEach(x => groups.push(x));
+  });
+  const parts = L.parts.map(p => {
+    const c = p.cats.reduce((t, k) => t + cat[k][0], 0), n = p.cats.reduce((t, k) => t + cat[k][1], 0);
+    return { label: p.label, max: p.max, c, n, score: n ? Math.round(c / n * p.max) : null };
+  });
+  return { parts, groups };
+}
+function showResult() {
+  const L = LEVELS[LV], r = calc();
+  const full = r.parts.every(p => p.n > 0);
+  const total = r.parts.reduce((t, p) => t + (p.score || 0), 0);
+  const maxTotal = L.parts.reduce((t, p) => t + p.max, 0);
+  const lowParts = r.parts.filter(p => p.score !== null && p.score < L.min);
+  const passAll = full && total >= L.pass && !lowParts.length;
+  let h = '<div class="verdict">';
+  if (full) {
+    h += '<div class="big"><span class="pf ' + (passAll ? "ok" : "ng") + '">' + LV + " " + (passAll ? "合格圏" : "不合格圏") + '</span><span class="tot"><b>' + total + "</b> / " + maxTotal + "点（합격 기준 " + L.pass + "점）</span></div>";
+    const why = [];
+    if (total < L.pass) why.push("합계가 " + L.pass + "점에 " + (L.pass - total) + "점 부족합니다");
+    lowParts.forEach(p => why.push(p.label + "가 과락(" + L.min + "점 미만)입니다"));
+    h += '<p class="note">' + (passAll ? "합계와 영역별 기준을 모두 넘었습니다." : why.join(" · ") + ".") + "</p>";
+  } else {
+    h += '<div class="big"><span class="pf" style="font-size:30px">' + LV + " 부분 연습 결과</span></div><p class='note'>전 과목을 응시한 경우에만 합격 여부를 표시합니다.</p>";
+  }
+  h += '<div class="cards">';
+  r.parts.forEach(p => {
+    if (p.score === null) return;
+    const low = p.score < L.min;
+    h += '<div class="sc"><div class="t">' + p.label + '</div><div class="v">' + p.score + "<small> / " + p.max + "</small></div>" +
+      '<div class="meter"><i class="' + (low ? "low" : "") + '" style="width:' + (p.score / p.max * 100) + '%"></i><s style="left:' + (L.min / p.max * 100) + '%" title="과락선 ' + L.min + '점"></s></div>' +
+      '<div class="st">정답 ' + p.c + " / " + p.n + "문항" + (low ? " · 과락" : "") + "</div></div>";
+  });
+  h += "</div>";
+  h += '<table class="det"><tr><th>구분</th><th>유형</th><th class="n">정답</th></tr>' +
+    r.groups.map(x => "<tr><td>" + x.sec + "</td><td>" + x.title + " " + x.label + '</td><td class="n">' + x.c + " / " + x.n + "</td></tr>").join("") + "</table>";
+  h += '<div class="row"><button class="btn primary" id="again">다시 도전 (선택지 새로 섞기)</button><button class="btn" id="home">처음으로</button></div></div>';
+  h += '<div class="tabs" id="tabs"></div><div id="rvBox"></div>';
+  $("#resultBox").innerHTML = h;
+  show("s-result");
+  saveHist(full, total, maxTotal, r.parts);
+  $("#again").onclick = () => { const p = S.plan.slice(); $$('input[name="mode"]').forEach(i => i.checked = i.value === S.mode); startExam(p); };
+  $("#home").onclick = () => { show("s-start"); renderStart(); };
+  const tabs = S.plan.map(si => ({ si, name: X.sections[si].name }));
+  let cur = tabs[0].si, onlyWrong = false;
+  const draw = () => {
+    $("#tabs").innerHTML = tabs.map(t => '<button class="tab' + (t.si === cur ? " on" : "") + '" data-t="' + t.si + '">' + t.name + "</button>").join("") +
+      '<button class="tab' + (onlyWrong ? " on" : "") + '" id="wrongOnly" style="margin-left:auto">오답만 보기</button>';
+    $("#rvBox").innerHTML = '<div class="rv review">' + reviewHTML(X.sections[cur], onlyWrong) + "</div>";
+    $$("#tabs [data-t]").forEach(b => b.onclick = () => { cur = +b.dataset.t; draw(); });
+    $("#wrongOnly").onclick = () => { onlyWrong = !onlyWrong; draw(); };
+  };
+  draw();
+}
+function reviewHTML(sec, onlyWrong) {
+  const a = S.ans[sec.id];
+  if (sec.kind === "listen") {
+    let h = "", last = "";
+    sec.qs.forEach(({ it, g }) => {
+      const ok = a[it.num - 1] === it.a;
+      if (onlyWrong && ok) return;
+      if (g.title !== last) { h += '<div class="mon">' + g.title + "　" + g.label + "</div>"; last = g.title; }
+      const my = a[it.num - 1];
+      h += '<div class="q"><div class="qrow"><span class="qn">' + it.num + '</span><div class="stem">' + (it.q ? it.q : (it.sit || "（음성 문제）")) + "</div></div>";
+      h += '<div class="opts">' + it.o.map((t, i) => '<div class="opt ' + (i === it.a ? "correct" : (i === my ? "wrong" : "")) + '"><span class="ob">' + (i + 1) + '</span><span class="ot">' + t + "</span></div>").join("") + "</div>";
+      h += '<div class="exp"><b class="' + (ok ? "ok" : "ng") + '">' + (ok ? "정답" : (my < 0 ? "미응답" : "오답")) + "</b> · 정답 " + (it.a + 1) + "번" + (my >= 0 && !ok ? " · 내 답 " + (my + 1) + "번" : "") + "<br>" + it.e + '<div class="tr">' + br(transcript(it)) + "</div></div></div>";
+    });
+    return h || '<p class="note">틀린 문제가 없습니다.</p>';
+  }
+  if (!onlyWrong) return '<div class="paper">' + paperHTML(sec, true) + "</div>";
+  // 오답만: 지문이 필요한 문제는 같은 블록의 지문을 함께 표시
+  let h = "", any = false;
+  sec.groups.forEach(g => {
+    let gh = "";
+    g.blocks.forEach(b => {
+      const wrong = b.items.filter(it => a[it.num - 1] !== it.a);
+      if (!wrong.length) return;
+      any = true;
+      if (b.kind === "passage") gh += '<div class="passage">' + (b.label ? '<span class="pl">' + b.label + "</span>" : "") + br(b.text) + "</div>";
+      if (b.kind === "info") gh += b.html;
+      if (b.kind === "cloze") { const base = b.items[0].num; gh += '<div class="passage">' + br(b.text).replace(/［([１-５])］/g, (m, d) => '<span class="blank">' + (base + d.charCodeAt(0) - 0xFF11) + "</span>") + "</div>"; }
+      wrong.forEach(it => { gh += itemHTML(sec, it, b, true); });
+    });
+    if (gh) h += '<div class="mon">' + g.title + "　" + g.label + "</div>" + gh;
+  });
+  return any ? '<div class="paper">' + h + "</div>" : '<p class="note">틀린 문제가 없습니다.</p>';
+}
+
+/* ---------------- 기록·시작 화면 ---------------- */
+function saveHist(full, total, maxTotal, parts) {
+  if (!full) return;
+  try {
+    const arr = JSON.parse(localStorage.getItem(HIST_KEY) || "[]");
+    arr.unshift({ lv: LV, d: new Date().toISOString().slice(0, 16).replace("T", " "), total, max: maxTotal, p: parts.map(p => p.score), mode: S.mode });
+    localStorage.setItem(HIST_KEY, JSON.stringify(arr.slice(0, 10)));
+  } catch (e) {}
+}
+function renderHist() {
+  let arr = [];
+  try { arr = JSON.parse(localStorage.getItem(HIST_KEY) || "[]"); } catch (e) {}
+  $("#hist").innerHTML = arr.length ? '<p class="note" style="margin-bottom:4px"><b>이 기기의 최근 전 과목 응시 기록</b></p><ul class="hist">' +
+    arr.map(x => "<li>" + x.d + " · " + x.lv + " · " + (x.mode === "real" ? "실전" : "연습") + " · 합계 " + x.total + "/" + x.max + " (" + x.p.join(" · ") + ")</li>").join("") + "</ul>" : "";
+}
+function countQ(sec) { let n = 0; sec.groups.forEach(g => (g.blocks || [{ items: g.items }]).forEach(b => { n += b.items.length; })); return n; }
+function renderStart() {
+  const L = LEVELS[LV], ex = L.exam;
+  $("#coverLv").textContent = LV;
+  $$(".lvtab").forEach(b => b.classList.toggle("on", b.dataset.lv === LV));
+  $("#planTable").innerHTML = "<tr><th>교시</th><th>시험 과목</th><th>시간</th><th>문항 수</th></tr>" + ex.sections.map((s, i) =>
+    "<tr><td>" + (i + 1) + '교시</td><td class="jp">' + s.name + "</td><td>" + (s.kind === "listen" ? "약 " : "") + s.minutes + "분</td><td>" + countQ(s) + "문항</td></tr>").join("");
+  $("#partBtns").innerHTML = ex.sections.map((s, i) => '<button class="btn" data-part="' + i + '">' + (i + 1) + "교시만</button>").join("");
+  $$("[data-part]").forEach(b => b.onclick = () => startExam([+b.dataset.part]));
+  $("#passNote").textContent = "채점은 " + L.parts.map(p => p.label + " " + p.max + "점").join(" + ") + "의 " + L.parts.reduce((t, p) => t + p.max, 0) + "점 만점으로 환산하며, " + LV + " 합격 기준은 합계 " + L.pass + "점 이상 + 각 영역 " + L.min + "점 이상입니다. 환산 점수는 정답률에 기반한 근사값이라 실제 JLPT의 등화 점수와 차이가 있을 수 있습니다. 청해 음성은 브라우저의 일본어 음성 합성(TTS)으로 재생됩니다.";
+  renderHist();
+}
+
+/* ---------------- 이벤트 ---------------- */
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-goto]");
+  if (g) { const el = $("#q" + g.dataset.goto); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+  const b = e.target.closest("[data-n][data-i]");
+  if (!b || b.disabled || !S || !$("#s-exam").classList.contains("on")) return;
+  if (b.closest(".sheet") && curSec().kind === "listen") return;
+  setAns(+b.dataset.n, +b.dataset.i);
+});
+$("#goFull").onclick = () => startExam(LEVELS[LV].exam.sections.map((s, i) => i));
+$$(".lvtab").forEach(b => b.onclick = () => { if (!LEVELS[b.dataset.lv].exam) { toast("준비 중입니다"); return; } LV = b.dataset.lv; renderStart(); });
+$("#finishBtn").onclick = askFinish;
+$("#sheetBtn").onclick = () => $("#sheet").classList.toggle("open");
+$("#audioTest").onclick = () => {
+  if (!TTS.ok()) { $("#audioNote").textContent = "이 브라우저는 음성 합성을 지원하지 않습니다. 청해는 스크립트를 읽는 방식으로 진행하세요."; return; }
+  TTS.stop();
+  TTS.run([{ sp: "F", t: "音声テストです。この声が聞こえますか。" }, { pause: 300 }, { sp: "M", t: "はい、よく聞こえます。" }], () => {});
+  $("#audioNote").textContent = TTS.hasJa() ? "일본어 음성 사용 가능: " + (TTS.vF ? TTS.vF.name : "") : "일본어 음성을 찾지 못했습니다. 소리가 안 나면 OS의 일본어 음성을 설치하거나 Chrome/Edge/Safari를 사용하세요.";
+};
+TTS.init();
+renderStart();
+})();
+
+</script>
+</body>
+</html>
