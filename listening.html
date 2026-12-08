@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JLPT N3 청해 · 유튜브 실제 음성 연습</title>
+<style>
+:root{--bg:#e5e9f0;--paper:#fff;--ink:#1a1d26;--muted:#596074;--line:#c9d0dd;--soft:#f0f3f8;--head:#1b2f5e;--head-ink:#fff;--acc:#1b2f5e;--acc-ink:#fff;--sans:'Noto Sans KR','Noto Sans JP','Apple SD Gothic Neo','Malgun Gothic',sans-serif;--serif:'Noto Serif JP','Hiragino Mincho ProN','Yu Mincho',serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1118;--paper:#171b26;--ink:#e8ebf3;--muted:#9aa3b9;--line:#2d3446;--soft:#1f2433;--head:#18213b;--head-ink:#f2f4fa;--acc:#86a4ff;--acc-ink:#0e1118;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.65}
+header{background:var(--head);color:var(--head-ink);padding:14px 16px}
+.hin{max-width:860px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+header h1{font-size:18px;margin:0;font-family:var(--serif)}
+header a{color:inherit;font-size:13px;text-decoration:none;border:1px solid rgba(255,255,255,.4);padding:4px 10px;border-radius:6px}
+main{max-width:860px;margin:0 auto;padding:16px}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 4px}
+.meta{font-size:13px;color:var(--muted);margin:0 0 10px}
+.v{position:relative;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
+.v iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.v button{position:absolute;inset:0;width:100%;background:#111 center/cover;color:#fff;border:0;font:inherit;font-size:18px;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{font:inherit;font-size:14px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);padding:6px 12px;border-radius:8px;text-decoration:none;display:inline-block}
+ul{margin:6px 0 0;padding-left:20px}li{margin:3px 0;font-size:14px}
+.note{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header><div class="hin"><h1>N3 청해 · 유튜브 실제 음성 연습</h1><a href="./">← 모의시험으로</a></div></header>
+<main>
+<div class="card">
+  <h2>이렇게 연습해 보세요</h2>
+  <ul>
+    <li>처음에는 <b>스크립트를 보면서</b> 한 번 듣고, 두 번째는 보지 않고 듣고, 세 번째는 문제만 풀어 보세요.</li>
+    <li>유튜브 설정(⚙) → 재생 속도 0.75배로 낮추면 처음에 훨씬 편합니다.</li>
+    <li>못 알아들은 문장은 그 부분만 반복 재생하고, 모르는 단어를 적어 두세요.</li>
+  </ul>
+  <div class="row"><a class="btn" href="https://www.jlpt.jp/samples/sample2018/pdf/N3script.pdf" target="_blank" rel="noopener">공식 N3 청해 샘플 스크립트(PDF)</a><a class="btn" href="https://www.jlpt.jp/samples/sampleindex.html" target="_blank" rel="noopener">공식 샘플 문제 페이지</a></div>
+  <p class="note">아래 영상은 유튜브 채널들이 올린 연습용 영상입니다(공식 시험이 아님). 영상이 재생되지 않으면 "유튜브에서 열기"를 눌러 주세요.</p>
+</div>
+<div id="list"></div>
+</main>
+<script>
+var V=[
+ {id:'dwFPXNVS53w',t:'JLPT N3 Listening Practice | Full Mock Test with Answers',by:'JLPT ListenUp',d:'N3 청해 전 유형 모의시험(정답·해설 포함)'},
+ {id:'xoTcZMzCPI8',t:'JLPT N3 Listening Test 9 — Trap Questions',by:'Yamada-san Japanese',d:'약 18분, 21문항 오리지널 문제 · 스크립트 제공'},
+ {list:'PLsA3c8-g9rUvZlSaLh3RxmeBuWRPSNXZP',t:'JLPT N3 聴解練習 (재생목록 4편)',by:'JLPT ListenUp',d:'정답 해설이 있는 청해 연습 시리즈'}
+];
+var box=document.getElementById('list');
+V.forEach(function(v){
+  var src=v.list?'https://www.youtube-nocookie.com/embed/videoseries?list='+v.list+'&rel=0':'https://www.youtube-nocookie.com/embed/'+v.id+'?rel=0';
+  var open=v.list?'https://www.youtube.com/playlist?list='+v.list:'https://www.youtube.com/watch?v='+v.id;
+  var c=document.createElement('div');c.className='card';
+  var h2=document.createElement('h2');h2.textContent=v.t;
+  var m=document.createElement('p');m.className='meta';m.textContent=v.by+' · '+v.d;
+  var box2=document.createElement('div');box2.className='v';
+  var b=document.createElement('button');b.type='button';b.textContent='▶ 눌러서 재생 준비';
+  if(v.id) b.style.backgroundImage='linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.45)),url(https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg)';
+  b.onclick=function(){var f=document.createElement('iframe');f.src=src;f.title=v.t;f.allow='accelerometer; encrypted-media; picture-in-picture';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';box2.innerHTML='';box2.appendChild(f);};
+  box2.appendChild(b);
+  var row=document.createElement('div');row.className='row';
+  var a=document.createElement('a');a.className='btn';a.href=open;a.target='_blank';a.rel='noopener';a.textContent='유튜브에서 열기';row.appendChild(a);
+  c.appendChild(h2);c.appendChild(m);c.appendChild(box2);c.appendChild(row);box.appendChild(c);
+});
+</script>
+</body>
+</html>

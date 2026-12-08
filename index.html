@@ -249,6 +249,7 @@ table.det td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:no
         </div>
         <div class="row">
           <a class="btn" href="kanji.html" style="text-decoration:none">N3 한자 학습 (뜻·후리가나) →</a>
+          <a class="btn" href="listening.html" style="text-decoration:none">청해 유튜브 실제 음성 연습 →</a>
         </div>
         <p class="note" id="passNote"></p>
         <div id="hist"></div>
@@ -3614,6 +3615,7 @@ function renderListen() {
   h += '<div class="lnum">' + n + "<small>/ " + sec.qs.length + "</small></div>";
   if (it.type === "utter") h += '<div class="scene"><b>場面</b>' + it.sit + "</div>";
   h += '<div class="audio" id="audio"><button class="btn primary" id="playBtn">▶ 再生</button><div class="wave"><i></i><i></i><i></i><i></i><i></i></div><span class="astate" id="astate"></span></div>';
+  h += '<p class="note" style="margin:6px 0 0"><a href="listening.html" target="_blank" rel="noopener">음성이 알아듣기 어렵다면 → 유튜브 실제 음성 연습 (새 탭)</a></p>';
   if (numOpts) {
     h += '<div class="nums">' + it.o.map((t, i) => '<button type="button" class="opt' + (S.ans[sec.id][n - 1] === i ? " sel" : "") + '" data-n="' + n + '" data-i="' + i + '"><span class="ob">' + (i + 1) + "</span>" + (i + 1) + "</button>").join("") + "</div>";
   } else {
