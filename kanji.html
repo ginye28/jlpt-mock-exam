@@ -75,6 +75,7 @@ rt{font-size:.5em;color:var(--muted);font-family:var(--sans)}
 .parts .pn{font-size:13px;color:var(--muted)}
 .tipbox{margin-top:8px;font-size:14px;background:var(--hl);border-radius:8px;padding:6px 10px}
 .badge{font-family:var(--serif);font-size:12px;color:var(--muted);display:block}
+.nomean .cell .m{visibility:hidden}
 .hintrow{text-align:center;margin-top:6px;color:var(--muted);font-size:15px}
 </style>
 </head>
@@ -94,6 +95,7 @@ rt{font-size:.5em;color:var(--muted);font-family:var(--sans)}
     <select id="range" aria-label="구간"></select>
     <select id="rad" aria-label="부수별 보기"></select>
     <label><input type="checkbox" id="furi" checked> 후리가나</label>
+    <label><input type="checkbox" id="showmean" checked> 목록에 한글 뜻 표시</label>
     <label><input type="checkbox" id="hint"> 카드 앞면에 부수 힌트</label>
     <span class="stat" id="stat"></span>
   </div>
@@ -259,6 +261,11 @@ function setTab(t){
 Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(b){ b.onclick=function(){ setTab(b.getAttribute('data-t')); }; });
 function refresh(){ stat(); if(tab==='list') renderList(); else if(tab==='flash') startFlash(); }
 ['#q','#filter','#range','#rad'].forEach(function(s){ $(s).addEventListener(s==='#q'?'input':'change',refresh); });
+var PK='jlpt-kanji-prefs-v1';
+function loadPrefs(){ try{ return JSON.parse(localStorage.getItem(PK)||'{}')||{}; }catch(e){ return {}; } }
+function savePrefs(){ try{ localStorage.setItem(PK, JSON.stringify({showmean:$('#showmean').checked})); }catch(e){} }
+(function(){ var pr=loadPrefs(); if(pr.showmean===false){ $('#showmean').checked=false; document.body.classList.add('nomean'); } })();
+$('#showmean').addEventListener('change',function(){ document.body.classList.toggle('nomean',!this.checked); savePrefs(); });
 $('#hint').addEventListener('change',function(){ if(tab==='flash') renderFlash(); });
 $('#furi').addEventListener('change',function(){ document.body.classList.toggle('nofuri',!this.checked); });
 stat(); renderList();
