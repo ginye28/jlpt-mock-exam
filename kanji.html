@@ -234,6 +234,7 @@ function setTab(t){
   tab=t;
   Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(b){ b.classList.toggle('on',b.getAttribute('data-t')===t); });
   $('#v-list').hidden=t!=='list'; $('#v-flash').hidden=t!=='flash'; $('#v-quiz').hidden=t!=='quiz';
+  if(t==='list'){ stat(); renderList(); }
   if(t==='flash') startFlash(); if(t==='quiz') quizHome();
 }
 Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(b){ b.onclick=function(){ setTab(b.getAttribute('data-t')); }; });
