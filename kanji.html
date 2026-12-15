@@ -77,13 +77,26 @@ rt{font-size:.5em;color:var(--muted);font-family:var(--sans)}
 .badge{font-family:var(--serif);font-size:12px;color:var(--muted);display:block}
 .nomean .cell .m{visibility:hidden}
 .hintrow{text-align:center;margin-top:6px;color:var(--muted);font-size:15px}
+.bar.planmode>*:not(.keep){display:none}
+.prog{height:10px;background:var(--soft);border-radius:6px;overflow:hidden;margin:8px 0 4px}
+.prog i{display:block;height:100%;background:var(--ok)}
+.pt{margin:0 0 6px;font-size:17px}
+.pl{font-size:13px;color:var(--muted);margin:2px 0 8px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin:8px 0}
+.prow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sel{font:inherit;padding:6px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.plan-set{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.plan-set input{font:inherit;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+details.card>summary{cursor:pointer;font-weight:700}
+ul.hist{margin:6px 0 0;padding-left:18px;font-size:14px}
 </style>
 </head>
 <body>
 <header><div class="hin"><h1>JLPT N3 한자 학습</h1><a href="./">← 모의시험으로</a></div></header>
 <main id="app">
   <div class="tabs" role="tablist">
-    <button class="tab on" data-t="list" role="tab">한자 목록</button>
+    <button class="tab on" data-t="plan" role="tab">학습 계획</button>
+    <button class="tab" data-t="list" role="tab">한자 목록</button>
     <button class="tab" data-t="flash" role="tab">플래시카드</button>
     <button class="tab" data-t="quiz" role="tab">퀴즈</button>
   </div>
@@ -94,12 +107,13 @@ rt{font-size:.5em;color:var(--muted);font-family:var(--sans)}
     </select>
     <select id="range" aria-label="구간"></select>
     <select id="rad" aria-label="부수별 보기"></select>
-    <label><input type="checkbox" id="furi" checked> 후리가나</label>
+    <label class="keep"><input type="checkbox" id="furi" checked> 후리가나</label>
     <label><input type="checkbox" id="showmean" checked> 목록에 한글 뜻 표시</label>
     <label><input type="checkbox" id="hint"> 카드 앞면에 부수 힌트</label>
     <span class="stat" id="stat"></span>
   </div>
-  <section id="v-list"><div class="grid" id="grid"></div></section>
+  <section id="v-plan"></section>
+  <section id="v-list" hidden><div class="grid" id="grid"></div></section>
   <section id="v-flash" hidden></section>
   <section id="v-quiz" hidden></section>
   <p class="note">※ 공식 JLPT는 2010년 이후 한자 급수표를 공개하지 않습니다. 이 목록은 시중에 널리 쓰이는 N3 한자(370자) 기준이며, 뜻과 예시 단어는 사전(KANJIDIC2·JMdict)으로 읽기를 대조해 정리했습니다. 한국어 뜻풀이는 학습 보조용입니다.</p>
@@ -170,7 +184,7 @@ function openModal(k){
     '<div class="row"><button class="btn '+(kn?'ok':'')+'" id="mk">'+(kn?'✓ 아는 한자 (해제)':'아는 한자로 표시')+'</button></div>';
   $('#modal').classList.add('on');
   $('#mx').onclick=closeModal;
-  $('#mk').onclick=function(){ if(known[k]) delete known[k]; else known[k]=1; save(); stat(); renderList(); openModal(k); };
+  $('#mk').onclick=function(){ if(known[k]) delete known[k]; else known[k]=1; save(); stat(); renderList(); if(tab==='plan') renderPlan(); openModal(k); };
   $('#mx').focus();
 }
 function closeModal(){ $('#modal').classList.remove('on'); }
@@ -179,16 +193,17 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeModal
 $('#grid').addEventListener('click',function(e){ var b=e.target.closest('.cell'); if(b) openModal(b.getAttribute('data-k')); });
 
 // 플래시카드
-var fc={list:[],i:0,flip:false};
-function startFlash(){
-  fc.list=shuffle(pool()); fc.i=0; fc.flip=false; renderFlash();
+var fc={list:[],i:0,flip:false,custom:null,title:''};
+function startFlash(list,title){
+  fc.custom=list||null; fc.title=list?(title||''):'';
+  fc.list=shuffle(list||pool()); fc.i=0; fc.flip=false; renderFlash();
 }
 function renderFlash(){
   var v=$('#v-flash');
   if(!fc.list.length){ v.innerHTML='<div class="empty">조건에 맞는 한자가 없습니다.</div>'; return; }
-  if(fc.i>=fc.list.length){ v.innerHTML='<div class="card"><div class="empty">한 바퀴 끝! ('+fc.list.length+'자)</div><div class="row"><button class="btn primary" id="fre">다시 섞어서 시작</button></div></div>'; $('#fre').onclick=startFlash; return; }
+  if(fc.i>=fc.list.length){ v.innerHTML='<div class="card"><div class="empty">한 바퀴 끝! ('+fc.list.length+'자)</div><div class="row"><button class="btn primary" id="fre">다시 섞어서 시작</button>'+(fc.custom?'<button class="btn" id="fback">학습 계획으로</button>':'')+'</div></div>'; $('#fre').onclick=function(){ startFlash(fc.custom,fc.title); }; if(fc.custom) $('#fback').onclick=function(){ setTab('plan'); }; return; }
   var d=fc.list[fc.i];
-  var h='<div class="card"><div class="sub">'+(fc.i+1)+' / '+fc.list.length+'</div>';
+  var h='<div class="card"><div class="sub">'+(fc.title?esc(fc.title)+' · ':'')+(fc.i+1)+' / '+fc.list.length+'</div>';
   if(!fc.flip){ h+='<div class="big">'+esc(d.k)+'</div>'+($('#hint').checked&&d.rad?'<div class="hintrow">부수: <b style="font-family:var(--serif);font-size:20px">'+esc(d.rad.ch)+'</b> '+esc(d.rad.ja)+' · '+esc(d.rad.ko)+'</div>':'')+'<div class="row"><button class="btn primary" id="ffl">뒤집기 (Space)</button></div>'; }
   else{ h+=detail(d)+'<div class="row"><button class="btn bad" id="fno">아직 몰라요 (←)</button><button class="btn ok" id="fyes">알아요 (→)</button></div>'; }
   v.innerHTML=h+'</div>';
@@ -206,15 +221,15 @@ document.addEventListener('keydown',function(e){
 });
 
 // 퀴즈
-var qz={mode:'read',n:0,ok:0,cur:null,done:false};
+var qz={mode:'read',n:0,ok:0,cur:null,done:false,src:null};
 function quizHome(){
   $('#v-quiz').innerHTML='<div class="card"><h3 style="margin-top:0">퀴즈 종류</h3><div class="row" style="justify-content:flex-start">'+
-  '<button class="btn primary" data-m="read">단어 읽기 고르기</button><button class="btn primary" data-m="mean">한자 뜻 고르기</button><button class="btn primary" data-m="kanji">후리가나 → 한자 단어 고르기</button></div><p class="stat">위의 구간·필터 조건 안에서 출제됩니다. 무한 출제이며 점수는 이 화면에서만 집계됩니다.</p></div>';
+  '<button class="btn primary" data-m="read">단어 읽기 고르기</button><button class="btn primary" data-m="mean">한자 뜻 고르기</button><button class="btn primary" data-m="kanji">후리가나 → 한자 단어 고르기</button></div><p class="stat">'+(qz.src?'학습 계획 분량('+qz.src.length+'자) 안에서만 출제됩니다.':'위의 구간·필터 조건 안에서 출제됩니다.')+' 무한 출제이며 점수는 이 화면에서만 집계됩니다.</p></div>';
   Array.prototype.forEach.call($('#v-quiz').querySelectorAll('[data-m]'),function(b){ b.onclick=function(){ qz.mode=b.getAttribute('data-m'); qz.n=0; qz.ok=0; nextQ(); }; });
 }
 function allWords(src){ var a=[]; src.forEach(function(d){ d.words.forEach(function(w){ a.push({w:w.w,r:w.r,m:w.m,k:d.k}); }); }); return a; }
 function nextQ(){
-  var src=pool(); if(src.length<4) src=D;
+  var src=qz.src||pool(); if(!qz.src && src.length<4) src=D;
   var v=$('#v-quiz'), h='', opts=[], ans='', cls='';
   if(qz.mode==='mean'){
     var d=src[Math.floor(Math.random()*src.length)];
@@ -250,13 +265,224 @@ function nextQ(){
   }; });
 }
 
+// 학습 계획 (평일 신규, 주말 누적 시험·복습)
+var PLK='jlpt-kanji-plan-v1';
+var plan={start:'2026-12-15',per:10,wrong:{},tests:[]};
+(function(){
+  try{
+    var p=JSON.parse(localStorage.getItem(PLK)||'null');
+    if(p&&typeof p==='object'){
+      if(/^\d{4}-\d{2}-\d{2}$/.test(p.start)) plan.start=p.start;
+      var n=Math.floor(+p.per); if(n>=1&&n<=40) plan.per=n;
+      if(p.wrong&&typeof p.wrong==='object') plan.wrong=p.wrong;
+      if(Array.isArray(p.tests)) plan.tests=p.tests.slice(-20);
+    }
+  }catch(e){}
+})();
+function savePlan(){ try{ localStorage.setItem(PLK, JSON.stringify(plan)); }catch(e){} }
+var WD=['일','월','화','수','목','금','토'];
+function z2(n){ return (n<10?'0':'')+n; }
+function pd(s){ var a=s.split('-'); return new Date(+a[0],+a[1]-1,+a[2]); }
+function fd(d){ return d.getFullYear()+'-'+z2(d.getMonth()+1)+'-'+z2(d.getDate()); }
+function todayStr(){ return window.__TODAY||fd(new Date()); }
+function isWk(d){ var g=d.getDay(); return g!==0&&g!==6; }
+function addDays(d,n){ return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n); }
+function effStart(){ var s=pd(plan.start); while(!isWk(s)) s=addDays(s,1); return s; }
+function wkIdx(date){ // 시작일부터 date 전날까지의 평일 수
+  var s=effStart(), c=0, x=new Date(s.getTime());
+  while(x<date){ if(isWk(x)) c++; x=addDays(x,1); }
+  return c;
+}
+function finishDate(){
+  var need=Math.ceil(D.length/plan.per), x=effStart(), c=0;
+  while(true){ if(isWk(x)){ c++; if(c>=need) return x; } x=addDays(x,1); }
+}
+function dstr(d){ return z2(d.getMonth()+1)+'/'+z2(d.getDate())+'('+WD[d.getDay()]+')'; }
+function plState(){
+  var t=pd(todayStr()), s=effStart(), per=plan.per;
+  var before=t<s, idx=wkIdx(t), done=Math.min(D.length,idx*per), wk=isWk(t);
+  var finished=done>=D.length;
+  var todayBlock=(wk&&!before&&!finished)?D.slice(done,Math.min(D.length,done+per)):[];
+  var prevBlock=idx>0?D.slice(Math.min(D.length,(idx-1)*per),done):[];
+  var mon=addDays(t,-((t.getDay()+6)%7));
+  var wsIdx=wkIdx(mon<s?s:mon);
+  var thisWeek=before?[]:D.slice(Math.min(D.length,wsIdx*per),done);
+  var studied=D.slice(0,done);
+  var behind=studied.filter(function(d){return !known[d.k];});
+  var wrongList=D.filter(function(d){return plan.wrong[d.k];});
+  return {t:t,s:s,before:before,idx:idx,done:done,wk:wk,finished:finished,todayBlock:todayBlock,prevBlock:prevBlock,thisWeek:thisWeek,studied:studied,behind:behind,wrongList:wrongList,preview:D.slice(0,per)};
+}
+function cellsHtml(list){
+  return list.map(function(d){
+    return '<button class="cell'+(known[d.k]?' known':'')+'" data-k="'+esc(d.k)+'" aria-label="'+esc(d.k+' '+d.mean)+'"><span class="k">'+esc(d.k)+'</span><span class="m">'+esc(d.mean.split(',')[0])+'</span></button>';
+  }).join('');
+}
+function knownCount(list){ var n=0; list.forEach(function(d){ if(known[d.k]) n++; }); return n; }
+var tst={on:false,fin:false,saved:false,cfg:{scope:'all',n:30},qs:[],i:0,ok:0,res:{},scope:'all',answered:false};
+var setOpen=false;
+function renderPlan(){
+  if(tst.on){ if(tst.fin) renderResult(); else renderTest(); return; }
+  var S=plState(), v=$('#v-plan'), h='', per=plan.per;
+  var tdStr=todayStr(), wd=WD[S.t.getDay()];
+  var planned=Math.min(D.length,S.done+S.todayBlock.length);
+  h+='<div class="card"><h3 class="pt">오늘 · '+esc(tdStr)+' ('+wd+')</h3>';
+  if(S.before){
+    var days=Math.round((S.s-S.t)/86400000);
+    h+='<p class="pl">학습 시작 전입니다. 시작일 '+esc(fd(S.s))+' ('+WD[S.s.getDay()]+') — '+days+'일 남았습니다. 아래는 첫날 분량 미리보기입니다.</p>';
+  } else if(S.finished){
+    h+='<p class="pl">신규 학습 분량 '+D.length+'자를 모두 마쳤습니다. 복습과 시험으로 마무리하세요.</p>';
+  } else if(S.wk){
+    h+='<p class="pl"><b>'+(S.idx+1)+'일차</b> · 평일 · 오늘 새 한자 '+S.todayBlock.length+'자 (하루 '+per+'자 기준)</p>';
+  } else {
+    h+='<p class="pl"><b>주말</b> · 새 한자는 없습니다. 이번 주 누적 시험을 보고 틀린 한자를 복습하세요.</p>';
+  }
+  h+='<div class="prog" aria-hidden="true"><i style="width:'+Math.round(planned/D.length*100)+'%"></i></div>';
+  h+='<div class="pl">계획 진도 '+planned+' / '+D.length+'자 · 아는 한자로 표시 '+knownCount(D)+' / '+D.length+'자 · 평일 기준 완료 예정 '+finishDate().getFullYear()+'년 '+esc(dstr(finishDate()))+'</div>';
+  var tb=S.before?S.preview:S.todayBlock;
+  if(tb.length){
+    h+='<h4 class="pt" style="font-size:15px;margin-top:10px">'+(S.before?'첫날 분량 (미리보기)':'오늘 새로 외울 한자')+' · 아는 한자 '+knownCount(tb)+'/'+tb.length+'</h4><div class="pgrid" id="g-today">'+cellsHtml(tb)+'</div>';
+    h+='<div class="prow"><button class="btn primary" data-act="flash-today">플래시카드로 외우기</button><button class="btn" data-act="quiz-today">뜻 퀴즈 풀기</button></div>';
+  }
+  h+='</div>';
+  if(S.prevBlock.length){
+    h+='<div class="card"><h4 class="pt">직전 학습일 분량 복습 ('+S.prevBlock.length+'자)</h4><div class="pgrid" id="g-prev">'+cellsHtml(S.prevBlock)+'</div><div class="prow"><button class="btn" data-act="flash-prev">플래시카드 복습</button></div></div>';
+  }
+  if(!S.wk && S.thisWeek.length){
+    h+='<div class="card"><h4 class="pt">이번 주에 배운 한자 ('+S.thisWeek.length+'자)</h4><div class="pgrid" id="g-week">'+cellsHtml(S.thisWeek)+'</div><div class="prow"><button class="btn" data-act="flash-week">이번 주 전체 플래시카드</button></div></div>';
+  }
+  if(S.behind.length){
+    h+='<div class="card"><h4 class="pt">아직 \'아는 한자\'로 표시하지 않은 계획 분량 ('+S.behind.length+'자)</h4><p class="pl">계획상 이미 지나간 한자 중 아는 한자로 표시하지 않은 것입니다. 밀린 한자를 따라잡을 때 쓰세요.</p><div class="prow"><button class="btn" data-act="flash-behind">밀린 한자 플래시카드</button></div></div>';
+  }
+  if(S.wrongList.length){
+    h+='<div class="card"><h4 class="pt">시험에서 틀린 한자 ('+S.wrongList.length+'자)</h4><p class="pl">다음 시험에서 맞히면 이 목록에서 빠집니다.</p><div class="pgrid" id="g-wrong">'+cellsHtml(S.wrongList)+'</div><div class="prow"><button class="btn" data-act="flash-wrong">틀린 한자 플래시카드</button></div></div>';
+  }
+  // 시험
+  var cfg=tst.cfg, nWeek=S.thisWeek.length, nAll=S.studied.length, nWrong=S.wrongList.length;
+  if(cfg.scope==='week'&&!nWeek) cfg.scope='all';
+  if(cfg.scope==='wrong'&&!nWrong) cfg.scope='all';
+  h+='<div class="card"><h4 class="pt">'+(S.wk?'누적 시험':'주말 누적 시험')+'</h4><p class="pl">뜻 고르기와 단어 읽기 문제가 섞여 나옵니다. 틀린 한자는 오답 목록에 담겨 다음 복습에 쓰입니다. 오늘 새로 외운 한자는 포함되지 않습니다.</p>';
+  if(nAll===0){ h+='<p class="pl">시험 볼 한자가 아직 없습니다. 첫 학습일이 지나면 열립니다.</p>'; }
+  else{
+    h+='<div class="plan-set"><label>범위 <select class="sel" id="tscope">'+
+      '<option value="all"'+(cfg.scope==='all'?' selected':'')+'>누적 전체 ('+nAll+'자)</option>'+
+      (nWeek?'<option value="week"'+(cfg.scope==='week'?' selected':'')+'>이번 주 분량 ('+nWeek+'자)</option>':'')+
+      (nWrong?'<option value="wrong"'+(cfg.scope==='wrong'?' selected':'')+'>틀린 한자만 ('+nWrong+'자)</option>':'')+
+      '</select></label><label>문제 수 <select class="sel" id="tn">'+[10,20,30,50,100].map(function(n){return '<option value="'+n+'"'+(cfg.n===n?' selected':'')+'>'+n+'문제</option>';}).join('')+'</select></label>'+
+      '<button class="btn primary" data-act="t-start">시험 시작</button></div>';
+  }
+  if(plan.tests.length){
+    h+='<ul class="hist">'+plan.tests.slice(-5).reverse().map(function(r){ return '<li>'+esc(r.date)+' · '+esc(r.label)+' · '+r.ok+' / '+r.n+'</li>'; }).join('')+'</ul>';
+  }
+  h+='</div>';
+  // 설정
+  h+='<details class="card" id="psettings"'+(setOpen?' open':'')+'><summary>계획 설정</summary><div class="plan-set"><label>시작일 <input type="date" id="pstart" value="'+esc(plan.start)+'"></label><label>하루 새 한자 <input type="number" id="pper" min="1" max="40" value="'+per+'" style="width:72px"> 자</label></div><p class="pl">평일(월~금)에 새 한자를 배우고 주말에는 시험과 복습을 합니다. 시작일이나 개수를 바꾸면 일정이 바로 다시 계산됩니다. 한자는 목록 순서(1번부터)대로 나옵니다.</p></details>';
+  v.innerHTML=h;
+}
+function pick3(cands,avoid){
+  var seen={}, out=[]; seen[avoid]=1;
+  shuffle(cands).forEach(function(t){ if(out.length<3&&!seen[t]){ seen[t]=1; out.push(t); } });
+  return out;
+}
+function firstMean(x){ return x.mean.split(',')[0].trim(); }
+var ALLW=null;
+function buildQ(d){
+  var canRead=d.words&&d.words.length;
+  if(!(canRead&&Math.random()<0.5)){
+    var ans=firstMean(d);
+    var wr=pick3(D.filter(function(x){return x.k!==d.k;}).map(firstMean),ans);
+    return {d:d,q:'이 한자의 뜻은?',w:d.k,sub:'',ans:ans,opts:shuffle(wr.concat([ans])),cls:' m'};
+  }
+  if(!ALLW) ALLW=allWords(D);
+  var w=d.words[Math.floor(Math.random()*d.words.length)];
+  var wr2=pick3(ALLW.map(function(x){return x.r;}),w.r);
+  return {d:d,q:'읽는 법은?',w:w.w,sub:w.m,ans:w.r,opts:shuffle(wr2.concat([w.r])),cls:''};
+}
+var SCOPE_LABEL={all:'누적 전체',week:'이번 주 분량',wrong:'틀린 한자'};
+function startTest(){
+  var S=plState(), sc=tst.cfg.scope, n=tst.cfg.n, list;
+  if(sc==='week') list=S.thisWeek; else if(sc==='wrong') list=S.wrongList; else list=S.studied;
+  if(!list.length) return;
+  var sel;
+  if(list.length<=n) sel=list.slice();
+  else if(sc==='all'){
+    var w=shuffle(list.filter(function(d){return plan.wrong[d.k];})), r=shuffle(list.filter(function(d){return !plan.wrong[d.k];}));
+    sel=w.concat(r).slice(0,n);
+  } else sel=shuffle(list).slice(0,n);
+  tst.qs=shuffle(sel).map(buildQ); tst.i=0; tst.ok=0; tst.res={}; tst.scope=sc; tst.on=true; tst.fin=false; tst.saved=false; tst.answered=false;
+  renderPlan();
+}
+function renderTest(){
+  var v=$('#v-plan'), q=tst.qs[tst.i];
+  tst.answered=false;
+  var h='<div class="card"><div class="sub">'+(tst.i+1)+' / '+tst.qs.length+' · 정답 '+tst.ok+'</div><div class="q">'+q.q+'</div><div class="qw">'+esc(q.w)+'</div>'+(q.sub?'<div class="sub">'+esc(q.sub)+'</div>':'')+
+    '<div class="opts">'+q.opts.map(function(o,i){return '<button class="opt'+q.cls+'" data-i="'+i+'">'+esc(o)+'</button>';}).join('')+'</div><div class="fb" id="tfb"></div>'+
+    '<div class="row"><button class="btn" data-act="t-quit">시험 중단</button><button class="btn primary" id="tnext" data-act="t-next" hidden>'+(tst.i+1>=tst.qs.length?'결과 보기':'다음 문제')+'</button></div></div>';
+  v.innerHTML=h;
+  Array.prototype.forEach.call(v.querySelectorAll('.opt'),function(b){ b.onclick=function(){
+    if(tst.answered) return; tst.answered=true;
+    var good=b.textContent===q.ans; tst.res[q.d.k]=good;
+    if(good){ tst.ok++; b.classList.add('right'); $('#tfb').textContent='정답입니다'; }
+    else{ b.classList.add('wrong'); $('#tfb').textContent='오답 — 정답: '+q.ans;
+      Array.prototype.forEach.call(v.querySelectorAll('.opt'),function(o){ if(o.textContent===q.ans) o.classList.add('right'); }); }
+    $('#tnext').hidden=false; $('#tnext').focus();
+  }; });
+}
+function finishTest(){
+  tst.fin=true;
+  if(!tst.saved){
+    tst.saved=true;
+    Object.keys(tst.res).forEach(function(k){ if(tst.res[k]) delete plan.wrong[k]; else plan.wrong[k]=1; });
+    plan.tests.push({date:todayStr(),label:SCOPE_LABEL[tst.scope]||'시험',ok:tst.ok,n:tst.qs.length});
+    plan.tests=plan.tests.slice(-20);
+    savePlan();
+  }
+  renderPlan();
+}
+function renderResult(){
+  var v=$('#v-plan'), n=tst.qs.length, bad=D.filter(function(d){ return tst.res[d.k]===false; });
+  var h='<div class="card"><h3 class="pt">시험 결과 · '+tst.ok+' / '+n+' ('+Math.round(tst.ok/n*100)+'%)</h3>';
+  if(bad.length){
+    h+='<p class="pl">틀린 한자 '+bad.length+'자 — 오답 목록에 담았습니다. 눌러서 뜻과 부수를 확인하세요.</p><div class="pgrid">'+cellsHtml(bad)+'</div><div class="prow"><button class="btn primary" data-act="flash-bad">틀린 한자 플래시카드</button><button class="btn" data-act="t-done">학습 계획으로</button></div>';
+  } else {
+    h+='<p class="pl">모두 맞혔습니다.</p><div class="prow"><button class="btn primary" data-act="t-done">학습 계획으로</button></div>';
+  }
+  v.innerHTML=h+'</div>';
+}
+$('#v-plan').addEventListener('click',function(e){
+  var c=e.target.closest('.cell'); if(c){ openModal(c.getAttribute('data-k')); return; }
+  var b=e.target.closest('[data-act]'); if(!b) return;
+  var a=b.getAttribute('data-act'), S=plState();
+  if(a==='flash-today') setTab('flash',{list:S.before?S.preview:S.todayBlock,title:'오늘 한자'});
+  else if(a==='quiz-today'){ setTab('quiz',{src:S.before?S.preview:S.todayBlock}); qz.mode='mean'; qz.n=0; qz.ok=0; nextQ(); }
+  else if(a==='flash-prev') setTab('flash',{list:S.prevBlock,title:'직전 학습일 복습'});
+  else if(a==='flash-week') setTab('flash',{list:S.thisWeek,title:'이번 주 한자'});
+  else if(a==='flash-behind') setTab('flash',{list:S.behind,title:'밀린 한자'});
+  else if(a==='flash-wrong') setTab('flash',{list:S.wrongList,title:'틀린 한자'});
+  else if(a==='flash-bad') setTab('flash',{list:D.filter(function(d){return tst.res[d.k]===false;}),title:'틀린 한자'});
+  else if(a==='t-start') startTest();
+  else if(a==='t-next'){ tst.i++; if(tst.i>=tst.qs.length) finishTest(); else renderTest(); }
+  else if(a==='t-quit'){ tst.on=false; renderPlan(); }
+  else if(a==='t-done'){ tst.on=false; renderPlan(); }
+});
+$('#v-plan').addEventListener('change',function(e){
+  var id=e.target.id;
+  if(id==='tscope') tst.cfg.scope=e.target.value;
+  else if(id==='tn') tst.cfg.n=+e.target.value;
+  else if(id==='pstart'){ if(/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){ plan.start=e.target.value; savePlan(); } setOpen=true; renderPlan(); }
+  else if(id==='pper'){ var n=Math.floor(+e.target.value); if(n>=1&&n<=40){ plan.per=n; savePlan(); } setOpen=true; renderPlan(); }
+});
+$('#v-plan').addEventListener('toggle',function(e){ if(e.target.id==='psettings') setOpen=e.target.open; },true);
+
 // 탭/컨트롤
-function setTab(t){
-  tab=t;
+function setTab(t,opts){
+  opts=opts||{}; tab=t;
   Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(b){ b.classList.toggle('on',b.getAttribute('data-t')===t); });
-  $('#v-list').hidden=t!=='list'; $('#v-flash').hidden=t!=='flash'; $('#v-quiz').hidden=t!=='quiz';
+  $('#v-plan').hidden=t!=='plan'; $('#v-list').hidden=t!=='list'; $('#v-flash').hidden=t!=='flash'; $('#v-quiz').hidden=t!=='quiz';
+  document.querySelector('.bar').classList.toggle('planmode',t==='plan');
+  if(t==='plan'){ if(tst.on&&tst.fin) tst.on=false; renderPlan(); }
   if(t==='list'){ stat(); renderList(); }
-  if(t==='flash') startFlash(); if(t==='quiz') quizHome();
+  if(t==='flash') startFlash(opts.list,opts.title);
+  if(t==='quiz'){ qz.src=opts.src||null; quizHome(); }
 }
 Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(b){ b.onclick=function(){ setTab(b.getAttribute('data-t')); }; });
 function refresh(){ stat(); if(tab==='list') renderList(); else if(tab==='flash') startFlash(); }
@@ -268,7 +494,7 @@ function savePrefs(){ try{ localStorage.setItem(PK, JSON.stringify({showmean:$('
 $('#showmean').addEventListener('change',function(){ document.body.classList.toggle('nomean',!this.checked); savePrefs(); });
 $('#hint').addEventListener('change',function(){ if(tab==='flash') renderFlash(); });
 $('#furi').addEventListener('change',function(){ document.body.classList.toggle('nofuri',!this.checked); });
-stat(); renderList();
+stat(); setTab('plan');
 })();
 </script>
 </body>
