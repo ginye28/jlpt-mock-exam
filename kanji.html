@@ -64,6 +64,8 @@ rt{font-size:.5em;color:var(--muted);font-family:var(--sans)}
 .opt.wrong{background:var(--bad-bg);border-color:var(--bad)}
 .q{font-size:15px;color:var(--muted);text-align:center}
 .qw{font-family:var(--serif);font-size:52px;text-align:center;margin:8px 0}
+.wq{font-size:48px;line-height:1.3;word-break:keep-all}
+.wtarget{color:var(--mark)}
 .fb{text-align:center;margin-top:12px;min-height:24px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:20px 12px;z-index:10}
 .modal.on{display:flex}
@@ -101,6 +103,7 @@ ul.hist{margin:6px 0 0;padding-left:18px;font-size:14px}
     <button class="tab on" data-t="plan" role="tab">학습 계획</button>
     <button class="tab" data-t="list" role="tab">한자 목록</button>
     <button class="tab" data-t="flash" role="tab">플래시카드</button>
+    <button class="tab" data-t="write" role="tab">쓰기 연습</button>
     <button class="tab" data-t="quiz" role="tab">퀴즈</button>
   </div>
   <div class="bar">
@@ -118,6 +121,7 @@ ul.hist{margin:6px 0 0;padding-left:18px;font-size:14px}
   <section id="v-plan"></section>
   <section id="v-list" hidden><div class="grid" id="grid"></div></section>
   <section id="v-flash" hidden></section>
+  <section id="v-write" hidden></section>
   <section id="v-quiz" hidden></section>
   <p class="note">※ 공식 JLPT는 2010년 이후 한자 급수표를 공개하지 않습니다. 이 목록은 시중에 널리 쓰이는 N3 한자(370자) 기준이며, 뜻과 예시 단어는 사전(KANJIDIC2·JMdict)으로 읽기를 대조해 정리했습니다. 한국어 뜻풀이·구성 설명·암기 팁은 일본어 의미 기준으로 직접 쓴 학습 보조용이며(소리 힌트는 일본어 음독 기준), 사전으로 대조한 것은 읽기와 예시 단어, 구성 부품의 읽기입니다. 일부 한자의 구성 분해는 시각적 근사치입니다.</p>
 </main>
@@ -500,15 +504,158 @@ $('#v-plan').addEventListener('change',function(e){
 });
 $('#v-plan').addEventListener('toggle',function(e){ if(e.target.id==='psettings') setOpen=e.target.open; },true);
 
+// 쓰기 연습: 히라가나만 보고 한자 단어를 노트에 써 본 뒤 정답을 확인
+var WK='jlpt-kanji-write-v1';
+var wr={cfg:{scope:'today',from:'',to:'',studied:true,per:'one',shuf:true,hint:false},on:false,fin:false,items:[],i:0,flip:false,hintOn:false,ok:0,bad:[],pool:[]};
+(function(){
+  try{ var p=JSON.parse(localStorage.getItem(WK)||'null'); if(p&&typeof p==='object'){
+    if(['today','prev','week','date','studied','known','unknown','wrong','all'].indexOf(p.scope)>=0) wr.cfg.scope=p.scope;
+    if(p.per==='one'||p.per==='all') wr.cfg.per=p.per;
+    wr.cfg.studied=p.studied!==false; wr.cfg.shuf=p.shuf!==false; wr.cfg.hint=p.hint===true;
+  } }catch(e){}
+})();
+function saveWrite(){ try{ var c=wr.cfg; localStorage.setItem(WK,JSON.stringify({scope:c.scope,per:c.per,studied:c.studied,shuf:c.shuf,hint:c.hint})); }catch(e){} }
+function dateRangeList(a,b){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(a||'')) return [];
+  var s=effStart(), da=pd(a), db=/^\d{4}-\d{2}-\d{2}$/.test(b||'')?pd(b):da;
+  if(db<da){ var tmp=da; da=db; db=tmp; }
+  var i0=Math.min(D.length,cum(da)), i1=Math.min(D.length,cum(db)+((isWk(db)&&db>=s)?cntOn(fd(db)):0));
+  return i1>i0?D.slice(i0,i1):[];
+}
+function writeScopeList(S){
+  var c=wr.cfg, stud=S.studied.concat(S.todayBlock), base=c.studied?stud:D; // 쓰기 연습은 오늘 분량도 '배운 한자'에 포함
+  switch(c.scope){
+    case 'today': return S.before?[]:S.todayBlock;
+    case 'prev': return S.prevBlock;
+    case 'week': return S.thisWeek.concat(S.todayBlock);
+    case 'date': return dateRangeList(c.from,c.to);
+    case 'studied': return stud;
+    case 'known': return base.filter(function(d){return known[d.k];});
+    case 'unknown': return base.filter(function(d){return !known[d.k];});
+    case 'wrong': return base.filter(function(d){return plan.wrong[d.k];});
+    default: return D;
+  }
+}
+function buildWriteItems(list){
+  var seen={}, out=[];
+  (wr.cfg.shuf?shuffle(list):list).forEach(function(d){
+    var ws=(d.words||[]); if(wr.cfg.per==='one') ws=ws.slice(0,1);
+    ws.forEach(function(w){ var key=w.w+'|'+w.r; if(seen[key]) return; seen[key]=1; out.push({k:d.k,hd:d.hd||'',w:w.w,r:w.r,m:w.m}); });
+  });
+  return wr.cfg.shuf?shuffle(out):out;
+}
+function scopeMsg(S,list){
+  var c=wr.cfg;
+  if(list.length) return '';
+  if(c.scope==='today'){ if(S.before) return '학습 시작 전이라 오늘 분량이 없습니다.'; if(!S.wk) return '주말에는 새 한자가 없습니다. 범위를 바꿔 보세요.'; if(S.finished) return '신규 분량을 모두 마쳤습니다.'; }
+  if(c.scope==='date') return '선택한 날짜에는 새 한자가 없습니다(주말이거나 시작일 이전). 평일 날짜를 고르세요.';
+  if(c.scope==='known') return '아는 한자로 표시한 한자가 없습니다.';
+  if(c.scope==='wrong') return '시험에서 틀린 한자가 없습니다.';
+  return '해당하는 한자가 없습니다.';
+}
+function renderWrite(){
+  var v=$('#v-write'); if(wr.on){ if(wr.fin) return renderWriteResult(); return renderWriteCard(); }
+  var S=plState(), c=wr.cfg, list=writeScopeList(S), items=buildWriteItems(list), h='';
+  if(!c.from) c.from=todayStr();
+  wr.pool=list;
+  function opt(val,label){ return '<option value="'+val+'"'+(c.scope===val?' selected':'')+'>'+label+'</option>'; }
+  h+='<div class="card"><h3 class="pt">쓰기 연습</h3><p class="pl">히라가나로 읽기만 보고, 노트에 한자를 써 본 다음 정답을 확인합니다. 예시 단어를 기준으로 출제합니다.</p>';
+  h+='<div class="plan-set"><label>범위 <select class="sel" id="wscope">'+
+    opt('today','오늘 새 한자')+opt('prev','직전 학습일 분량')+opt('week','이번 주 배운 한자')+opt('date','날짜 선택')+opt('studied','계획상 오늘까지 배운 한자')+
+    opt('known','아는 한자만')+opt('unknown','아직 모르는 한자만')+opt('wrong','시험에서 틀린 한자')+opt('all','370자 전체')+'</select></label></div>';
+  if(c.scope==='date'){
+    h+='<div class="plan-set"><label>날짜 <input type="date" id="wfrom" value="'+esc(c.from)+'"></label><label>~ 까지(선택) <input type="date" id="wto" value="'+esc(c.to||'')+'"></label></div><p class="pl">그 날짜에 배우기로 한 한자가 나옵니다. 끝 날짜를 고르면 그 사이 평일 분량을 모두 합칩니다. 주말은 새 한자가 없습니다.</p>';
+  }
+  if(c.scope==='known'||c.scope==='unknown'||c.scope==='wrong'){
+    h+='<div class="plan-set"><label><input type="checkbox" id="wstud"'+(c.studied?' checked':'')+'> 계획상 이미 배운 한자 안에서만</label></div>';
+  }
+  h+='<div class="plan-set"><label>한자당 단어 <select class="sel" id="wper"><option value="one"'+(c.per==='one'?' selected':'')+'>대표 1개</option><option value="all"'+(c.per==='all'?' selected':'')+'>예시 단어 전부</option></select></label>'+
+    '<label><input type="checkbox" id="wshuf"'+(c.shuf?' checked':'')+'> 섞어서</label><label><input type="checkbox" id="whint"'+(c.hint?' checked':'')+'> 뜻을 처음부터 보여주기</label></div>';
+  h+='<p class="pl"><b>한자 '+list.length+'자 · 단어 '+items.length+'개</b>'+(scopeMsg(S,list)?' · '+esc(scopeMsg(S,list)):'')+'</p>';
+  h+='<div class="prow"><button class="btn primary" data-wact="start"'+(items.length?'':' disabled')+'>연습 시작</button></div></div>';
+  v.innerHTML=h;
+}
+function startWrite(items){
+  wr.items=items; wr.i=0; wr.flip=false; wr.hintOn=wr.cfg.hint; wr.ok=0; wr.bad=[]; wr.on=true; wr.fin=false; renderWrite();
+}
+function renderWriteCard(){
+  var v=$('#v-write'), it=wr.items[wr.i], h='';
+  h+='<div class="card"><div class="sub">'+(wr.i+1)+' / '+wr.items.length+' · 맞음 '+wr.ok+' · 틀림 '+wr.bad.length+'</div>';
+  if(!wr.flip){
+    h+='<div class="q">한자로 써 보세요</div><div class="qw wq">'+esc(it.r)+'</div>';
+    h+='<div class="sub" id="whintbox">'+(wr.hintOn?esc(it.m):'')+'</div>';
+    h+='<div class="row">'+(wr.hintOn?'':'<button class="btn" data-wact="hint">뜻 힌트 보기 (H)</button>')+'<button class="btn primary" data-wact="flip">정답 보기 (Space)</button></div>';
+  } else {
+    var big=esc(it.w).split(esc(it.k)).join('<span class="wtarget">'+esc(it.k)+'</span>');
+    h+='<div class="q">정답</div><div class="qw wq">'+big+'</div><div class="sub">'+ruby(it.w,it.r)+' · '+esc(it.m)+'</div><div class="sub">연습 대상 한자 '+esc(it.k)+(it.hd?' · '+esc(it.hd):'')+'</div>';
+    h+='<div class="row"><button class="btn" data-wact="bad">틀렸어요 (1)</button><button class="btn primary" data-wact="good">맞았어요 (2)</button></div>';
+  }
+  h+='<div class="row"><button class="btn" data-wact="quit">그만하기</button></div></div>';
+  v.innerHTML=h;
+}
+function writeNext(ok){
+  var it=wr.items[wr.i]; if(ok) wr.ok++; else wr.bad.push(it);
+  wr.i++; wr.flip=false; wr.hintOn=wr.cfg.hint;
+  if(wr.i>=wr.items.length){ wr.fin=true; }
+  renderWrite();
+}
+function renderWriteResult(){
+  var v=$('#v-write'), n=wr.items.length, h='<div class="card"><h3 class="pt">결과</h3><p class="pl"><b>'+wr.ok+' / '+n+'</b> 맞음 · 틀린 단어 '+wr.bad.length+'개</p>';
+  if(wr.bad.length){
+    h+='<ul class="hist">'+wr.bad.map(function(it){ return '<li><span class="w">'+ruby(it.w,it.r)+'</span> · '+esc(it.m)+'</li>'; }).join('')+'</ul>';
+    h+='<div class="prow"><button class="btn primary" data-wact="retry-bad">틀린 것만 다시</button><button class="btn" data-wact="again">처음부터 다시</button><button class="btn" data-wact="home">설정으로</button></div>';
+  } else {
+    h+='<div class="prow"><button class="btn primary" data-wact="again">다시 하기</button><button class="btn" data-wact="home">설정으로</button></div>';
+  }
+  v.innerHTML=h+'</div>';
+}
+$('#v-write').addEventListener('click',function(e){
+  var b=e.target.closest('[data-wact]'); if(!b) return; var a=b.getAttribute('data-wact');
+  if(a==='start'){ var S=plState(); var items=buildWriteItems(writeScopeList(S)); if(items.length) startWrite(items); }
+  else if(a==='flip'){ wr.flip=true; renderWrite(); }
+  else if(a==='hint'){ wr.hintOn=true; renderWrite(); }
+  else if(a==='good') writeNext(true);
+  else if(a==='bad') writeNext(false);
+  else if(a==='quit'){ wr.on=false; wr.fin=false; renderWrite(); }
+  else if(a==='home'){ wr.on=false; wr.fin=false; renderWrite(); }
+  else if(a==='again'){ startWrite(wr.cfg.shuf?shuffle(wr.items):wr.items.slice()); }
+  else if(a==='retry-bad'){ startWrite(wr.cfg.shuf?shuffle(wr.bad):wr.bad.slice()); }
+});
+$('#v-write').addEventListener('change',function(e){
+  var id=e.target.id, c=wr.cfg;
+  if(id==='wscope') c.scope=e.target.value;
+  else if(id==='wfrom') c.from=e.target.value;
+  else if(id==='wto') c.to=e.target.value;
+  else if(id==='wstud') c.studied=e.target.checked;
+  else if(id==='wper') c.per=e.target.value;
+  else if(id==='wshuf') c.shuf=e.target.checked;
+  else if(id==='whint') c.hint=e.target.checked;
+  else return;
+  saveWrite(); renderWrite();
+});
+document.addEventListener('keydown',function(e){
+  if(tab!=='write'||!wr.on||wr.fin) return;
+  var tg=e.target&&e.target.tagName; if(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA') return;
+  if(e.metaKey||e.ctrlKey||e.altKey||tg==='BUTTON') return;
+  if(!wr.flip){
+    if(e.key===' '||e.key==='Enter'){ e.preventDefault(); wr.flip=true; renderWrite(); }
+    else if(e.key==='h'||e.key==='H'){ wr.hintOn=true; renderWrite(); }
+  } else {
+    if(e.key==='1') writeNext(false);
+    else if(e.key==='2') writeNext(true);
+  }
+});
+
 // 탭/컨트롤
 function setTab(t,opts){
   opts=opts||{}; tab=t;
   Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(b){ b.classList.toggle('on',b.getAttribute('data-t')===t); });
-  $('#v-plan').hidden=t!=='plan'; $('#v-list').hidden=t!=='list'; $('#v-flash').hidden=t!=='flash'; $('#v-quiz').hidden=t!=='quiz';
-  document.querySelector('.bar').classList.toggle('planmode',t==='plan');
+  $('#v-plan').hidden=t!=='plan'; $('#v-list').hidden=t!=='list'; $('#v-flash').hidden=t!=='flash'; $('#v-quiz').hidden=t!=='quiz'; $('#v-write').hidden=t!=='write';
+  document.querySelector('.bar').classList.toggle('planmode',t==='plan'||t==='write');
   if(t==='plan'){ if(tst.on&&tst.fin) tst.on=false; renderPlan(); }
   if(t==='list'){ stat(); renderList(); }
   if(t==='flash') startFlash(opts.list,opts.title);
+  if(t==='write'){ if(wr.on&&wr.fin) wr.on=false; renderWrite(); }
   if(t==='quiz'){ qz.src=opts.src||null; quizHome(); }
 }
 Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(b){ b.onclick=function(){ setTab(b.getAttribute('data-t')); }; });
