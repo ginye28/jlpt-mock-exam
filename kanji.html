@@ -250,7 +250,7 @@ function nextQ(){
     if(qz.mode==='read'){
       var wr=shuffle(all.filter(function(x){return x.r!==w.r})).slice(0,3).map(function(x){return x.r});
       ans=w.r; opts=shuffle(wr.concat([ans]));
-      h='<div class="q">읽는 법은?</div><div class="qw">'+esc(w.w)+'</div><div class="sub">'+esc(w.m)+'</div>';
+      h='<div class="q">읽는 법은?</div><div class="qw">'+esc(w.w)+'</div>';
     } else {
       var ww=shuffle(all.filter(function(x){return x.r!==w.r&&x.w!==w.w})).slice(0,3).map(function(x){return x.w});
       ans=w.w; opts=shuffle(ww.concat([ans]));
@@ -416,7 +416,7 @@ function buildQ(d){
   if(!ALLW) ALLW=allWords(D);
   var w=d.words[Math.floor(Math.random()*d.words.length)];
   var wr2=pick3(ALLW.map(function(x){return x.r;}),w.r);
-  return {d:d,q:'읽는 법은?',w:w.w,sub:w.m,ans:w.r,opts:shuffle(wr2.concat([w.r])),cls:''};
+  return {d:d,q:'읽는 법은?',w:w.w,sub:'',ans:w.r,opts:shuffle(wr2.concat([w.r])),cls:''};
 }
 var SCOPE_LABEL={all:'누적 전체',week:'이번 주 분량',wrong:'틀린 한자'};
 function startTest(){
