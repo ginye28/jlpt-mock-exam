@@ -274,13 +274,14 @@ function nextQ(){
 
 // 학습 계획 (평일 신규, 주말 누적 시험·복습)
 var PLK='jlpt-kanji-plan-v1';
-var plan={start:'2026-12-15',per:10,wrong:{},tests:[]};
+var plan={start:'2026-12-15',per:10,counts:{},wrong:{},tests:[]};
 (function(){
   try{
     var p=JSON.parse(localStorage.getItem(PLK)||'null');
     if(p&&typeof p==='object'){
       if(/^\d{4}-\d{2}-\d{2}$/.test(p.start)) plan.start=p.start;
       var n=Math.floor(+p.per); if(n>=1&&n<=40) plan.per=n;
+      if(p.counts&&typeof p.counts==='object'){ Object.keys(p.counts).forEach(function(k){ var c=Math.floor(+p.counts[k]); if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&c>=1&&c<=40) plan.counts[k]=c; }); }
       if(p.wrong&&typeof p.wrong==='object') plan.wrong=p.wrong;
       if(Array.isArray(p.tests)) plan.tests=p.tests.slice(-20);
     }
@@ -295,29 +296,41 @@ function todayStr(){ return window.__TODAY||fd(new Date()); }
 function isWk(d){ var g=d.getDay(); return g!==0&&g!==6; }
 function addDays(d,n){ return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n); }
 function effStart(){ var s=pd(plan.start); while(!isWk(s)) s=addDays(s,1); return s; }
-function wkIdx(date){ // 시작일부터 date 전날까지의 평일 수
+function cntOn(ds){ var c=plan.counts[ds]; return (typeof c==='number'&&c>=1)?c:plan.per; } // 그날의 새 한자 개수(날짜별로 바꾼 값이 없으면 기본값)
+function cum(date){ // 시작일부터 date 전날까지 배운 누적 개수 (평일만)
   var s=effStart(), c=0, x=new Date(s.getTime());
-  while(x<date){ if(isWk(x)) c++; x=addDays(x,1); }
+  while(x<date){ if(isWk(x)) c+=cntOn(fd(x)); x=addDays(x,1); }
   return c;
 }
 function finishDate(){
-  var need=Math.ceil(D.length/plan.per), x=effStart(), c=0;
-  while(true){ if(isWk(x)){ c++; if(c>=need) return x; } x=addDays(x,1); }
+  var x=effStart(), c=0;
+  while(true){ if(isWk(x)){ c+=cntOn(fd(x)); if(c>=D.length) return x; } x=addDays(x,1); }
+}
+function freezePast(){ // 기본 개수를 바꿔도 이미 지나간 날의 진도는 그대로 유지
+  var s=effStart(), t=pd(todayStr()), x=new Date(s.getTime());
+  while(x<t){ if(isWk(x)){ var ds=fd(x); if(typeof plan.counts[ds]!=='number') plan.counts[ds]=plan.per; } x=addDays(x,1); }
+}
+function setToday(n){
+  n=Math.floor(+n); if(!(n>=1)) n=1; if(n>40) n=40;
+  var ds=todayStr(); if(n===plan.per) delete plan.counts[ds]; else plan.counts[ds]=n;
+  savePlan(); renderPlan();
 }
 function dstr(d){ return z2(d.getMonth()+1)+'/'+z2(d.getDate())+'('+WD[d.getDay()]+')'; }
 function plState(){
-  var t=pd(todayStr()), s=effStart(), per=plan.per;
-  var before=t<s, idx=wkIdx(t), done=Math.min(D.length,idx*per), wk=isWk(t);
+  var t=pd(todayStr()), s=effStart();
+  var before=t<s, cumT=cum(t), done=Math.min(D.length,cumT), wk=isWk(t);
+  var idx=0, xx=new Date(s.getTime()); while(xx<t){ if(isWk(xx)) idx++; xx=addDays(xx,1); } // 오늘이 평일 몇 번째인지(0부터)
+  var cnt=cntOn(todayStr());
   var finished=done>=D.length;
-  var todayBlock=(wk&&!before&&!finished)?D.slice(done,Math.min(D.length,done+per)):[];
-  var prevBlock=idx>0?D.slice(Math.min(D.length,(idx-1)*per),done):[];
+  var todayBlock=(wk&&!before&&!finished)?D.slice(done,Math.min(D.length,done+cnt)):[];
+  var pv=addDays(t,-1); while(pv>=s&&!isWk(pv)) pv=addDays(pv,-1);
+  var prevBlock=(pv>=s)?D.slice(Math.min(D.length,cum(pv)),done):[];
   var mon=addDays(t,-((t.getDay()+6)%7));
-  var wsIdx=wkIdx(mon<s?s:mon);
-  var thisWeek=before?[]:D.slice(Math.min(D.length,wsIdx*per),done);
+  var thisWeek=before?[]:D.slice(Math.min(D.length,cum(mon<s?s:mon)),done);
   var studied=D.slice(0,done);
   var behind=studied.filter(function(d){return !known[d.k];});
   var wrongList=D.filter(function(d){return plan.wrong[d.k];});
-  return {t:t,s:s,before:before,idx:idx,done:done,wk:wk,finished:finished,todayBlock:todayBlock,prevBlock:prevBlock,thisWeek:thisWeek,studied:studied,behind:behind,wrongList:wrongList,preview:D.slice(0,per)};
+  return {t:t,s:s,before:before,idx:idx,done:done,wk:wk,finished:finished,todayBlock:todayBlock,prevBlock:prevBlock,thisWeek:thisWeek,studied:studied,behind:behind,wrongList:wrongList,cnt:cnt,preview:D.slice(0,cntOn(fd(s)))};
 }
 function cellsHtml(list){
   return list.map(function(d){
@@ -329,7 +342,7 @@ var tst={on:false,fin:false,saved:false,cfg:{scope:'all',n:30},qs:[],i:0,ok:0,re
 var setOpen=false;
 function renderPlan(){
   if(tst.on){ if(tst.fin) renderResult(); else renderTest(); return; }
-  var S=plState(), v=$('#v-plan'), h='', per=plan.per;
+  var S=plState(), v=$('#v-plan'), h='', per=plan.per, cnt=S.cnt;
   var tdStr=todayStr(), wd=WD[S.t.getDay()];
   var planned=Math.min(D.length,S.done+S.todayBlock.length);
   h+='<div class="card"><h3 class="pt">오늘 · '+esc(tdStr)+' ('+wd+')</h3>';
@@ -339,7 +352,8 @@ function renderPlan(){
   } else if(S.finished){
     h+='<p class="pl">신규 학습 분량 '+D.length+'자를 모두 마쳤습니다. 복습과 시험으로 마무리하세요.</p>';
   } else if(S.wk){
-    h+='<p class="pl"><b>'+(S.idx+1)+'일차</b> · 평일 · 오늘 새 한자 '+S.todayBlock.length+'자 (하루 '+per+'자 기준)</p>';
+    h+='<p class="pl"><b>'+(S.idx+1)+'일차</b> · 평일 · 오늘 새 한자 '+S.todayBlock.length+'자 (기본 '+per+'자'+(cnt!==per?', 오늘은 '+cnt+'자로 조정':'')+')</p>';
+    h+='<div class="plan-set daycnt"><span class="pl" style="margin:0">오늘 외울 개수</span><button class="btn" data-act="d-5" aria-label="5개 줄이기">−5</button><button class="btn" data-act="d-1" aria-label="1개 줄이기">−1</button><input type="number" id="pday" min="1" max="40" value="'+cnt+'" style="width:64px" aria-label="오늘 외울 개수"><button class="btn" data-act="d+1" aria-label="1개 늘리기">+1</button><button class="btn" data-act="d+5" aria-label="5개 늘리기">+5</button>'+(cnt!==per?'<button class="btn" data-act="d-reset">기본 '+per+'자로</button>':'')+'</div>';
   } else {
     h+='<p class="pl"><b>주말</b> · 새 한자는 없습니다. 이번 주 누적 시험을 보고 틀린 한자를 복습하세요.</p>';
   }
@@ -382,7 +396,7 @@ function renderPlan(){
   }
   h+='</div>';
   // 설정
-  h+='<details class="card" id="psettings"'+(setOpen?' open':'')+'><summary>계획 설정</summary><div class="plan-set"><label>시작일 <input type="date" id="pstart" value="'+esc(plan.start)+'"></label><label>하루 새 한자 <input type="number" id="pper" min="1" max="40" value="'+per+'" style="width:72px"> 자</label></div><p class="pl">평일(월~금)에 새 한자를 배우고 주말에는 시험과 복습을 합니다. 시작일이나 개수를 바꾸면 일정이 바로 다시 계산됩니다. 한자는 목록 순서(1번부터)대로 나옵니다.</p></details>';
+  h+='<details class="card" id="psettings"'+(setOpen?' open':'')+'><summary>계획 설정</summary><div class="plan-set"><label>시작일 <input type="date" id="pstart" value="'+esc(plan.start)+'"></label><label>하루 기본 개수 <input type="number" id="pper" min="1" max="40" value="'+per+'" style="width:72px"> 자</label></div><p class="pl">평일(월~금)에 새 한자를 배우고 주말에는 시험과 복습을 합니다. 어떤 날은 더 하거나 덜 하고 싶으면 오늘 카드에서 그날 개수만 바꾸세요(기본 개수는 그대로 유지됩니다). 기본 개수를 바꿔도 이미 지나간 날의 진도는 바뀌지 않고, 오늘부터 새 기본값이 적용됩니다. 한자는 목록 순서(1번부터)대로 나옵니다.</p></details>';
   v.innerHTML=h;
 }
 function pick3(cands,avoid){
@@ -466,6 +480,11 @@ $('#v-plan').addEventListener('click',function(e){
   else if(a==='flash-behind') setTab('flash',{list:S.behind,title:'밀린 한자'});
   else if(a==='flash-wrong') setTab('flash',{list:S.wrongList,title:'틀린 한자'});
   else if(a==='flash-bad') setTab('flash',{list:D.filter(function(d){return tst.res[d.k]===false;}),title:'틀린 한자'});
+  else if(a==='d-5') setToday(S.cnt-5);
+  else if(a==='d-1') setToday(S.cnt-1);
+  else if(a==='d+1') setToday(S.cnt+1);
+  else if(a==='d+5') setToday(S.cnt+5);
+  else if(a==='d-reset') setToday(plan.per);
   else if(a==='t-start') startTest();
   else if(a==='t-next'){ tst.i++; if(tst.i>=tst.qs.length) finishTest(); else renderTest(); }
   else if(a==='t-quit'){ tst.on=false; renderPlan(); }
@@ -476,7 +495,8 @@ $('#v-plan').addEventListener('change',function(e){
   if(id==='tscope') tst.cfg.scope=e.target.value;
   else if(id==='tn') tst.cfg.n=+e.target.value;
   else if(id==='pstart'){ if(/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){ plan.start=e.target.value; savePlan(); } setOpen=true; renderPlan(); }
-  else if(id==='pper'){ var n=Math.floor(+e.target.value); if(n>=1&&n<=40){ plan.per=n; savePlan(); } setOpen=true; renderPlan(); }
+  else if(id==='pday'){ var m=Math.floor(+e.target.value); if(m>=1&&m<=40) setToday(m); else renderPlan(); }
+  else if(id==='pper'){ var n=Math.floor(+e.target.value); if(n>=1&&n<=40){ freezePast(); plan.per=n; savePlan(); } setOpen=true; renderPlan(); }
 });
 $('#v-plan').addEventListener('toggle',function(e){ if(e.target.id==='psettings') setOpen=e.target.open; },true);
 
