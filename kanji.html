@@ -208,26 +208,38 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeModal
 $('#grid').addEventListener('click',function(e){ var b=e.target.closest('.cell'); if(b) openModal(b.getAttribute('data-k')); });
 
 // 플래시카드
-var fc={list:[],i:0,flip:false,custom:null,title:''};
-function startFlash(list,title){
+var fc={list:[],i:0,flip:false,custom:null,title:'',base:null,yes:[],no:[]};
+function startFlash(list,title,retry){
   fc.custom=list||null; fc.title=list?(title||''):'';
-  fc.list=shuffle(list||pool()); fc.i=0; fc.flip=false; renderFlash();
+  if(!retry) fc.base={list:list||null,title:fc.title};
+  fc.list=shuffle(list||pool()); fc.i=0; fc.flip=false; fc.yes=[]; fc.no=[]; renderFlash();
 }
 function renderFlash(){
   var v=$('#v-flash');
   if(!fc.list.length){ v.innerHTML='<div class="empty">조건에 맞는 한자가 없습니다.</div>'; return; }
-  if(fc.i>=fc.list.length){ v.innerHTML='<div class="card"><div class="empty">한 바퀴 끝! ('+fc.list.length+'자)</div><div class="row"><button class="btn primary" id="fre">다시 섞어서 시작</button>'+(fc.custom?'<button class="btn" id="fback">학습 계획으로</button>':'')+'</div></div>'; $('#fre').onclick=function(){ startFlash(fc.custom,fc.title); }; if(fc.custom) $('#fback').onclick=function(){ setTab('plan'); }; return; }
+  if(fc.i>=fc.list.length){
+    var nY=fc.yes.length, nN=fc.no.length, hh='<div class="card"><div class="empty" style="padding-bottom:6px">한 바퀴 끝! ('+fc.list.length+'자)</div>'+
+      '<p class="pl" style="text-align:center"><b>알아요 '+nY+'</b> · <b>아직 몰라요 '+nN+'</b></p>';
+    if(nN) hh+='<h4 class="pt" style="font-size:14px">아직 모르는 한자 ('+nN+'자)</h4><div class="pgrid" id="g-fno">'+cellsHtml(fc.no)+'</div>';
+    hh+='<div class="row">'+(nN?'<button class="btn primary" id="fretry">몰라요만 다시 ('+nN+'자)</button>':'')+'<button class="btn'+(nN?'':' primary')+'" id="fre">처음 범위 다시 섞어서 시작</button>'+(fc.base&&fc.base.list?'<button class="btn" id="fback">학습 계획으로</button>':'')+'</div></div>';
+    v.innerHTML=hh;
+    $('#fre').onclick=function(){ startFlash(fc.base?fc.base.list:null,fc.base?fc.base.title:''); };
+    if(nN) $('#fretry').onclick=function(){ startFlash(fc.no.slice(),'몰라요만 다시',true); };
+    if($('#fback')) $('#fback').onclick=function(){ setTab('plan'); };
+    return;
+  }
   var d=fc.list[fc.i];
-  var h='<div class="card"><div class="sub">'+(fc.title?esc(fc.title)+' · ':'')+(fc.i+1)+' / '+fc.list.length+'</div>';
+  var h='<div class="card"><div class="sub">'+(fc.title?esc(fc.title)+' · ':'')+(fc.i+1)+' / '+fc.list.length+' · 알아요 '+fc.yes.length+' · 몰라요 '+fc.no.length+'</div>';
   if(!fc.flip){ h+='<div class="big">'+esc(d.k)+'</div>'+($('#hint').checked&&d.rad?'<div class="hintrow">부수: <b style="font-family:var(--serif);font-size:20px">'+esc(d.rad.ch)+'</b> '+esc(d.rad.ja)+' · '+esc(d.rad.mean)+'</div>':'')+'<div class="row"><button class="btn primary" id="ffl">뒤집기 (Space)</button></div>'; }
   else{ h+=detail(d)+'<div class="row"><button class="btn bad" id="fno">아직 몰라요 (←)</button><button class="btn ok" id="fyes">알아요 (→)</button></div>'; }
   v.innerHTML=h+'</div>';
   if(!fc.flip) $('#ffl').onclick=function(){fc.flip=true;renderFlash();};
   else{
-    $('#fno').onclick=function(){ delete known[d.k]; save(); stat(); fc.i++; fc.flip=false; renderFlash(); };
-    $('#fyes').onclick=function(){ known[d.k]=1; save(); stat(); fc.i++; fc.flip=false; renderFlash(); };
+    $('#fno').onclick=function(){ delete known[d.k]; save(); stat(); fc.no.push(d); fc.i++; fc.flip=false; renderFlash(); };
+    $('#fyes').onclick=function(){ known[d.k]=1; save(); stat(); fc.yes.push(d); fc.i++; fc.flip=false; renderFlash(); };
   }
 }
+$('#v-flash').addEventListener('click',function(e){ var b=e.target.closest('.cell'); if(b) openModal(b.getAttribute('data-k')); });
 document.addEventListener('keydown',function(e){
   if(tab!=='flash'||e.target.tagName==='INPUT'||e.target.tagName==='SELECT') return;
   if(e.key===' '&&!fc.flip&&fc.i<fc.list.length){ e.preventDefault(); fc.flip=true; renderFlash(); }
