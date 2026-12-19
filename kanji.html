@@ -302,17 +302,18 @@ function pd(s){ var a=s.split('-'); return new Date(+a[0],+a[1]-1,+a[2]); }
 function fd(d){ return d.getFullYear()+'-'+z2(d.getMonth()+1)+'-'+z2(d.getDate()); }
 function todayStr(){ return window.__TODAY||fd(new Date()); }
 function isWk(d){ var g=d.getDay(); return g!==0&&g!==6; }
+function isStudy(d){ return isWk(d)||typeof plan.counts[fd(d)]==='number'; } // 새 한자를 배우는 날: 평일 + 직접 켠 주말
 function addDays(d,n){ return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n); }
 function effStart(){ var s=pd(plan.start); while(!isWk(s)) s=addDays(s,1); return s; }
 function cntOn(ds){ var c=plan.counts[ds]; return (typeof c==='number'&&c>=1)?c:plan.per; } // 그날의 새 한자 개수(날짜별로 바꾼 값이 없으면 기본값)
 function cum(date){ // 시작일부터 date 전날까지 배운 누적 개수 (평일만)
   var s=effStart(), c=0, x=new Date(s.getTime());
-  while(x<date){ if(isWk(x)) c+=cntOn(fd(x)); x=addDays(x,1); }
+  while(x<date){ if(isStudy(x)) c+=cntOn(fd(x)); x=addDays(x,1); }
   return c;
 }
 function finishDate(){
   var x=effStart(), c=0;
-  while(true){ if(isWk(x)){ c+=cntOn(fd(x)); if(c>=D.length) return x; } x=addDays(x,1); }
+  while(true){ if(isStudy(x)){ c+=cntOn(fd(x)); if(c>=D.length) return x; } x=addDays(x,1); }
 }
 function freezePast(){ // 기본 개수를 바꿔도 이미 지나간 날의 진도는 그대로 유지
   var s=effStart(), t=pd(todayStr()), x=new Date(s.getTime());
@@ -320,18 +321,18 @@ function freezePast(){ // 기본 개수를 바꿔도 이미 지나간 날의 진
 }
 function setToday(n){
   n=Math.floor(+n); if(!(n>=1)) n=1; if(n>40) n=40;
-  var ds=todayStr(); if(n===plan.per) delete plan.counts[ds]; else plan.counts[ds]=n;
+  var ds=todayStr(); if(n===plan.per&&isWk(pd(ds))) delete plan.counts[ds]; else plan.counts[ds]=n;
   savePlan(); renderPlan();
 }
 function dstr(d){ return z2(d.getMonth()+1)+'/'+z2(d.getDate())+'('+WD[d.getDay()]+')'; }
 function plState(){
   var t=pd(todayStr()), s=effStart();
-  var before=t<s, cumT=cum(t), done=Math.min(D.length,cumT), wk=isWk(t);
-  var idx=0, xx=new Date(s.getTime()); while(xx<t){ if(isWk(xx)) idx++; xx=addDays(xx,1); } // 오늘이 평일 몇 번째인지(0부터)
+  var before=t<s, cumT=cum(t), done=Math.min(D.length,cumT), wk=isStudy(t);
+  var idx=0, xx=new Date(s.getTime()); while(xx<t){ if(isStudy(xx)) idx++; xx=addDays(xx,1); } // 오늘이 학습일 몇 번째인지(0부터)
   var cnt=cntOn(todayStr());
   var finished=done>=D.length;
   var todayBlock=(wk&&!before&&!finished)?D.slice(done,Math.min(D.length,done+cnt)):[];
-  var pv=addDays(t,-1); while(pv>=s&&!isWk(pv)) pv=addDays(pv,-1);
+  var pv=addDays(t,-1); while(pv>=s&&!isStudy(pv)) pv=addDays(pv,-1);
   var prevBlock=(pv>=s)?D.slice(Math.min(D.length,cum(pv)),done):[];
   var mon=addDays(t,-((t.getDay()+6)%7));
   var thisWeek=before?[]:D.slice(Math.min(D.length,cum(mon<s?s:mon)),done);
@@ -360,13 +361,15 @@ function renderPlan(){
   } else if(S.finished){
     h+='<p class="pl">신규 학습 분량 '+D.length+'자를 모두 마쳤습니다. 복습과 시험으로 마무리하세요.</p>';
   } else if(S.wk){
-    h+='<p class="pl"><b>'+(S.idx+1)+'일차</b> · 평일 · 오늘 새 한자 '+S.todayBlock.length+'자 (기본 '+per+'자'+(cnt!==per?', 오늘은 '+cnt+'자로 조정':'')+')</p>';
+    h+='<p class="pl"><b>'+(S.idx+1)+'일차</b> · '+(isWk(S.t)?'평일':'주말(선택 학습)')+' · 오늘 새 한자 '+S.todayBlock.length+'자 (기본 '+per+'자'+(cnt!==per?', 오늘은 '+cnt+'자로 조정':'')+')</p>';
     h+='<div class="plan-set daycnt"><span class="pl" style="margin:0">오늘 외울 개수</span><button class="btn" data-act="d-5" aria-label="5개 줄이기">−5</button><button class="btn" data-act="d-1" aria-label="1개 줄이기">−1</button><input type="number" id="pday" min="1" max="40" value="'+cnt+'" style="width:64px" aria-label="오늘 외울 개수"><button class="btn" data-act="d+1" aria-label="1개 늘리기">+1</button><button class="btn" data-act="d+5" aria-label="5개 늘리기">+5</button>'+(cnt!==per?'<button class="btn" data-act="d-reset">기본 '+per+'자로</button>':'')+'</div>';
+    if(!isWk(S.t)) h+='<div class="prow"><button class="btn" data-act="we-off">오늘 새 한자 학습 취소 (복습만 하기)</button></div>';
   } else {
-    h+='<p class="pl"><b>주말</b> · 새 한자는 없습니다. 이번 주 누적 시험을 보고 틀린 한자를 복습하세요.</p>';
+    h+='<p class="pl"><b>주말</b> · 기본은 새 한자 없이 시험과 복습입니다. 오늘 새 한자도 외우고 싶으면 아래 버튼을 누르세요.</p>';
+    h+='<div class="prow"><button class="btn primary" data-act="we-on">오늘 새 한자 '+per+'자도 외우기</button></div>';
   }
   h+='<div class="prog" aria-hidden="true"><i style="width:'+Math.round(planned/D.length*100)+'%"></i></div>';
-  h+='<div class="pl">계획 진도 '+planned+' / '+D.length+'자 · 아는 한자로 표시 '+knownCount(D)+' / '+D.length+'자 · 평일 기준 완료 예정 '+finishDate().getFullYear()+'년 '+esc(dstr(finishDate()))+'</div>';
+  h+='<div class="pl">계획 진도 '+planned+' / '+D.length+'자 · 아는 한자로 표시 '+knownCount(D)+' / '+D.length+'자 · 완료 예정(주말 선택 학습 반영) '+finishDate().getFullYear()+'년 '+esc(dstr(finishDate()))+'</div>';
   var tb=S.before?S.preview:S.todayBlock;
   if(tb.length){
     h+='<h4 class="pt" style="font-size:15px;margin-top:10px">'+(S.before?'첫날 분량 (미리보기)':'오늘 새로 외울 한자')+' · 아는 한자 '+knownCount(tb)+'/'+tb.length+'</h4><div class="pgrid" id="g-today">'+cellsHtml(tb)+'</div>';
@@ -376,7 +379,7 @@ function renderPlan(){
   if(S.prevBlock.length){
     h+='<div class="card"><h4 class="pt">직전 학습일 분량 복습 ('+S.prevBlock.length+'자)</h4><div class="pgrid" id="g-prev">'+cellsHtml(S.prevBlock)+'</div><div class="prow"><button class="btn" data-act="flash-prev">플래시카드 복습</button></div></div>';
   }
-  if(!S.wk && S.thisWeek.length){
+  if(!isWk(S.t) && S.thisWeek.length){
     h+='<div class="card"><h4 class="pt">이번 주에 배운 한자 ('+S.thisWeek.length+'자)</h4><div class="pgrid" id="g-week">'+cellsHtml(S.thisWeek)+'</div><div class="prow"><button class="btn" data-act="flash-week">이번 주 전체 플래시카드</button></div></div>';
   }
   if(S.behind.length){
@@ -404,7 +407,7 @@ function renderPlan(){
   }
   h+='</div>';
   // 설정
-  h+='<details class="card" id="psettings"'+(setOpen?' open':'')+'><summary>계획 설정</summary><div class="plan-set"><label>시작일 <input type="date" id="pstart" value="'+esc(plan.start)+'"></label><label>하루 기본 개수 <input type="number" id="pper" min="1" max="40" value="'+per+'" style="width:72px"> 자</label></div><p class="pl">평일(월~금)에 새 한자를 배우고 주말에는 시험과 복습을 합니다. 어떤 날은 더 하거나 덜 하고 싶으면 오늘 카드에서 그날 개수만 바꾸세요(기본 개수는 그대로 유지됩니다). 기본 개수를 바꿔도 이미 지나간 날의 진도는 바뀌지 않고, 오늘부터 새 기본값이 적용됩니다. 한자는 목록 순서(1번부터)대로 나옵니다.</p></details>';
+  h+='<details class="card" id="psettings"'+(setOpen?' open':'')+'><summary>계획 설정</summary><div class="plan-set"><label>시작일 <input type="date" id="pstart" value="'+esc(plan.start)+'"></label><label>하루 기본 개수 <input type="number" id="pper" min="1" max="40" value="'+per+'" style="width:72px"> 자</label></div><p class="pl">평일(월~금)에 새 한자를 배우고 주말에는 기본적으로 시험과 복습을 합니다(주말에도 외우고 싶은 날은 그날 "오늘 새 한자도 외우기" 버튼으로 켤 수 있습니다). 어떤 날은 더 하거나 덜 하고 싶으면 오늘 카드에서 그날 개수만 바꾸세요(기본 개수는 그대로 유지됩니다). 기본 개수를 바꿔도 이미 지나간 날의 진도는 바뀌지 않고, 오늘부터 새 기본값이 적용됩니다. 한자는 목록 순서(1번부터)대로 나옵니다.</p></details>';
   v.innerHTML=h;
 }
 function pick3(cands,avoid){
@@ -488,6 +491,8 @@ $('#v-plan').addEventListener('click',function(e){
   else if(a==='flash-behind') setTab('flash',{list:S.behind,title:'밀린 한자'});
   else if(a==='flash-wrong') setTab('flash',{list:S.wrongList,title:'틀린 한자'});
   else if(a==='flash-bad') setTab('flash',{list:D.filter(function(d){return tst.res[d.k]===false;}),title:'틀린 한자'});
+  else if(a==='we-on') setToday(plan.per);
+  else if(a==='we-off'){ delete plan.counts[todayStr()]; savePlan(); renderPlan(); }
   else if(a==='d-5') setToday(S.cnt-5);
   else if(a==='d-1') setToday(S.cnt-1);
   else if(a==='d+1') setToday(S.cnt+1);
@@ -523,7 +528,7 @@ function dateRangeList(a,b){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(a||'')) return [];
   var s=effStart(), da=pd(a), db=/^\d{4}-\d{2}-\d{2}$/.test(b||'')?pd(b):da;
   if(db<da){ var tmp=da; da=db; db=tmp; }
-  var i0=Math.min(D.length,cum(da)), i1=Math.min(D.length,cum(db)+((isWk(db)&&db>=s)?cntOn(fd(db)):0));
+  var i0=Math.min(D.length,cum(da)), i1=Math.min(D.length,cum(db)+((isStudy(db)&&db>=s)?cntOn(fd(db)):0));
   return i1>i0?D.slice(i0,i1):[];
 }
 function writeScopeList(S){
@@ -551,7 +556,7 @@ function buildWriteItems(list){
 function scopeMsg(S,list){
   var c=wr.cfg;
   if(list.length) return '';
-  if(c.scope==='today'){ if(S.before) return '학습 시작 전이라 오늘 분량이 없습니다.'; if(!S.wk) return '주말에는 새 한자가 없습니다. 범위를 바꿔 보세요.'; if(S.finished) return '신규 분량을 모두 마쳤습니다.'; }
+  if(c.scope==='today'){ if(S.before) return '학습 시작 전이라 오늘 분량이 없습니다.'; if(!S.wk) return '오늘은 새 한자를 배우는 날이 아닙니다(주말). 학습 계획 탭에서 "오늘 새 한자도 외우기"를 누르거나 범위를 바꿔 보세요.'; if(S.finished) return '신규 분량을 모두 마쳤습니다.'; }
   if(c.scope==='date') return '선택한 날짜에는 새 한자가 없습니다(주말이거나 시작일 이전). 평일 날짜를 고르세요.';
   if(c.scope==='known') return '아는 한자로 표시한 한자가 없습니다.';
   if(c.scope==='wrong') return '시험에서 틀린 한자가 없습니다.';
