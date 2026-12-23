@@ -303,7 +303,7 @@ var plan={start:'2026-12-15',per:10,counts:{},wrong:{},tests:[]};
     if(p&&typeof p==='object'){
       if(/^\d{4}-\d{2}-\d{2}$/.test(p.start)) plan.start=p.start;
       var n=Math.floor(+p.per); if(n>=1&&n<=40) plan.per=n;
-      if(p.counts&&typeof p.counts==='object'){ Object.keys(p.counts).forEach(function(k){ var c=Math.floor(+p.counts[k]); if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&c>=1&&c<=40) plan.counts[k]=c; }); }
+      if(p.counts&&typeof p.counts==='object'){ Object.keys(p.counts).forEach(function(k){ var c=Math.floor(+p.counts[k]); if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&c>=0&&c<=40) plan.counts[k]=c; }); }
       if(p.wrong&&typeof p.wrong==='object') plan.wrong=p.wrong;
       if(Array.isArray(p.tests)) plan.tests=p.tests.slice(-20);
     }
@@ -316,7 +316,7 @@ function pd(s){ var a=s.split('-'); return new Date(+a[0],+a[1]-1,+a[2]); }
 function fd(d){ return d.getFullYear()+'-'+z2(d.getMonth()+1)+'-'+z2(d.getDate()); }
 function todayStr(){ return window.__TODAY||fd(new Date()); }
 function isWk(d){ var g=d.getDay(); return g!==0&&g!==6; }
-function isStudy(d){ return isWk(d)||typeof plan.counts[fd(d)]==='number'; } // 새 한자를 배우는 날: 평일 + 직접 켠 주말
+function isStudy(d){ if(plan.counts[fd(d)]===0) return false; /* 못 한 날 */ return isWk(d)||typeof plan.counts[fd(d)]==='number'; } // 새 한자를 배우는 날: 평일 + 직접 켠 주말
 function addDays(d,n){ return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n); }
 function effStart(){ var s=pd(plan.start); while(!isWk(s)) s=addDays(s,1); return s; }
 function cntOn(ds){ var c=plan.counts[ds]; return (typeof c==='number'&&c>=1)?c:plan.per; } // 그날의 새 한자 개수(날짜별로 바꾼 값이 없으면 기본값)
@@ -332,6 +332,21 @@ function finishDate(){
 function freezePast(){ // 기본 개수를 바꿔도 이미 지나간 날의 진도는 그대로 유지
   var s=effStart(), t=pd(todayStr()), x=new Date(s.getTime());
   while(x<t){ if(isWk(x)){ var ds=fd(x); if(typeof plan.counts[ds]!=='number') plan.counts[ds]=plan.per; } x=addDays(x,1); }
+}
+function skipCands(){ // 못 한 날로 표시/되돌릴 수 있는 지난 날: 가장 최근에 학습한 날과 그 뒤에 건너뛴 날들 (더 뒤 날짜의 진도가 밀리지 않도록)
+  var s=effStart(), t=pd(todayStr()), out=[], x=addDays(t,-1);
+  while(x>=s){
+    var ds=fd(x), sk=plan.counts[ds]===0;
+    if(sk){ out.push({ds:ds,sk:true}); }
+    else if(isStudy(x)){ out.push({ds:ds,sk:false}); break; }
+    x=addDays(x,-1);
+  }
+  return out;
+}
+function setSkip(ds,on){
+  if(!skipCands().some(function(c){return c.ds===ds;})) return;
+  if(on) plan.counts[ds]=0; else if(isWk(pd(ds))) delete plan.counts[ds]; else plan.counts[ds]=plan.per; // 주말 선택 학습일은 되돌리면 다시 학습일로
+  savePlan(); renderPlan();
 }
 function setToday(n){
   n=Math.floor(+n); if(!(n>=1)) n=1; if(n>40) n=40;
@@ -390,6 +405,18 @@ function renderPlan(){
     h+='<div class="prow"><button class="btn primary" data-act="flash-today">플래시카드로 외우기</button><button class="btn" data-act="quiz-today">뜻 퀴즈 풀기</button></div>';
   }
   h+='</div>';
+  if(!S.before){
+    var sc=skipCands();
+    if(sc.length){
+      h+='<div class="card"><h4 class="pt">지난 학습일 점검</h4><p class="pl">일정 때문에 못 한 날은 \'못 했어요\'를 누르세요. 그날 분량이 건너뛰어지지 않고 뒤로 밀려서 오늘 분량이 됩니다. 한꺼번에 하고 싶으면 오늘 카드에서 외울 개수를 늘리면 됩니다.</p><ul class="hist" style="list-style:none;padding-left:0">';
+      sc.forEach(function(c){
+        var dd=pd(c.ds), n=c.sk?0:dayBlock(c.ds).length;
+        h+='<li style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0"><span>'+esc(dstr(dd))+(c.sk?' · 못 한 날(건너뜀)':' · 새 한자 '+n+'자')+'</span>'+
+          (c.sk?'<button class="btn" data-act="sk-off" data-ds="'+esc(c.ds)+'">했어요로 되돌리기</button>':'<button class="btn" data-act="sk-on" data-ds="'+esc(c.ds)+'">못 했어요</button>')+'</li>';
+      });
+      h+='</ul></div>';
+    }
+  }
   if(S.prevBlock.length){
     h+='<div class="card"><h4 class="pt">직전 학습일 분량 복습 ('+S.prevBlock.length+'자)</h4><div class="pgrid" id="g-prev">'+cellsHtml(S.prevBlock)+'</div><div class="prow"><button class="btn" data-act="flash-prev">플래시카드 복습</button></div></div>';
   }
@@ -505,6 +532,8 @@ $('#v-plan').addEventListener('click',function(e){
   else if(a==='flash-behind') setTab('flash',{list:S.behind,title:'밀린 한자'});
   else if(a==='flash-wrong') setTab('flash',{list:S.wrongList,title:'틀린 한자'});
   else if(a==='flash-bad') setTab('flash',{list:D.filter(function(d){return tst.res[d.k]===false;}),title:'틀린 한자'});
+  else if(a==='sk-on') setSkip(b.getAttribute('data-ds'),true);
+  else if(a==='sk-off') setSkip(b.getAttribute('data-ds'),false);
   else if(a==='we-on') setToday(plan.per);
   else if(a==='we-off'){ delete plan.counts[todayStr()]; savePlan(); renderPlan(); }
   else if(a==='d-5') setToday(S.cnt-5);
